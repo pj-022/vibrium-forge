@@ -1,18 +1,20 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { AgentChatPanel } from "@/components/agents/agent-chat-panel";
+import { PageHeader } from "@/components/layout/page-header";
+import { ExpandableCard, TagList } from "@/components/shared/expandable-card";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { consumeAgent } from "@/lib/agents/runtime";
-import { EXAMPLE_CARDS } from "@/lib/seed";
 import type { ExampleId, ProcessMap } from "@/lib/domain/process-map";
+import { EXAMPLE_CARDS } from "@/lib/seed";
 import { createProject, useForgeStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import {
   ArrowRight,
   Building2,
-  Globe,
   GitBranch,
+  Globe,
   Layers,
   Upload,
   Users,
@@ -20,7 +22,6 @@ import {
 import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
 import { toast } from "sonner";
-import { ExpandableCard, TagList } from "@/components/shared/expandable-card";
 
 const ICONS: Record<string, React.ElementType> = {
   hiring: Users,
@@ -30,7 +31,7 @@ const ICONS: Record<string, React.ElementType> = {
 
 const STEP_TYPE_COLORS: Record<string, string> = {
   start: "bg-success/10 text-success",
-  end: "bg-muted text-muted-foreground",
+  end: "bg-secondary text-muted-foreground",
   task: "bg-primary/10 text-primary",
   decision: "bg-warning/10 text-warning",
   system: "bg-accent-brand/10 text-accent-brand",
@@ -53,49 +54,59 @@ export function IntakePage() {
     setStage,
   } = useForgeStore();
 
-  const runAnalysis = useCallback(async (exampleId?: ExampleId, imageName?: string, imageBase64?: string) => {
-    clearLogs();
-    setRunning(true);
-    setLocalProcessMap(null);
+  const runAnalysis = useCallback(
+    async (exampleId?: ExampleId, imageName?: string, imageBase64?: string) => {
+      clearLogs();
+      setRunning(true);
+      setLocalProcessMap(null);
 
-    if (!project) {
-      const name = exampleId
-        ? EXAMPLE_CARDS.find((e) => e.id === exampleId)?.label || "New Project"
-        : imageName?.replace(/\.[^.]+$/, "") || "Custom Process";
-      setProject(createProject(name));
-    }
-
-    try {
-      const result = await consumeAgent(
-        { stage: "analyze", exampleId, imageName, imageBase64 },
-        (event) => {
-          if (event.type === "log") {
-            addLog({ agent: event.agent, message: event.message, level: event.level ?? "info" });
-          }
-        },
-      );
-
-      if (result && typeof result === "object" && "title" in result) {
-        const pm = result as ProcessMap;
-        updateProcessMap(pm);
-        setLocalProcessMap(pm);
-        toast.success("Process map analyzed successfully");
+      if (!project) {
+        const name = exampleId
+          ? EXAMPLE_CARDS.find((e) => e.id === exampleId)?.label || "New Project"
+          : imageName?.replace(/\.[^.]+$/, "") || "Custom Process";
+        setProject(createProject(name));
       }
-    } catch {
-      toast.error("Analysis failed");
-    } finally {
-      setRunning(false);
-    }
-  }, [project, clearLogs, setRunning, setProject, addLog, updateProcessMap]);
 
-  const handleFile = useCallback(async (file: File) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const base64 = (reader.result as string).split(",")[1];
-      runAnalysis(undefined, file.name, base64);
-    };
-    reader.readAsDataURL(file);
-  }, [runAnalysis]);
+      try {
+        const result = await consumeAgent(
+          { stage: "analyze", exampleId, imageName, imageBase64 },
+          (event) => {
+            if (event.type === "log") {
+              addLog({
+                agent: event.agent,
+                message: event.message,
+                level: event.level ?? "info",
+              });
+            }
+          },
+        );
+
+        if (result && typeof result === "object" && "title" in result) {
+          const pm = result as ProcessMap;
+          updateProcessMap(pm);
+          setLocalProcessMap(pm);
+          toast.success("Process map analyzed");
+        }
+      } catch {
+        toast.error("Analysis failed");
+      } finally {
+        setRunning(false);
+      }
+    },
+    [project, clearLogs, setRunning, setProject, addLog, updateProcessMap],
+  );
+
+  const handleFile = useCallback(
+    async (file: File) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const base64 = (reader.result as string).split(",")[1];
+        runAnalysis(undefined, file.name, base64);
+      };
+      reader.readAsDataURL(file);
+    },
+    [runAnalysis],
+  );
 
   const handleExample = (id: ExampleId) => {
     const card = EXAMPLE_CARDS.find((e) => e.id === id)!;
@@ -105,31 +116,35 @@ export function IntakePage() {
 
   const pm = processMap || project?.processMap;
 
-  const proceedToBRD = () => {
-    setStage("brd");
-    router.push("/brd");
-  };
-
   return (
-    <div className="mx-auto max-w-[1500px] px-4 py-10">
-      <div className="mb-8 text-center">
-        <h1 className="font-display text-3xl font-bold tracking-tight">
-          <span className="text-gradient">Process Map</span> to Running Application
-        </h1>
-        <p className="mt-2 text-muted-foreground max-w-2xl mx-auto">
-          Upload a process diagram and tell the Process Analyst what to change.
-          Conversation is the primary way to refine every stage.
-        </p>
-      </div>
+    <div className="page-shell py-8 lg:py-10">
+      {!pm ? (
+        <div className="mx-auto max-w-4xl">
+          <div className="mb-10 text-center">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+              Vibrium Forge
+            </p>
+            <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
+              <span className="text-gradient">Process map</span>
+              <br />
+              to running application
+            </h1>
+            <p className="mx-auto mt-4 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
+              Upload a process diagram. Vibrium AI agents turn it into a BRD, automation
+              blueprint, and live application — editable through conversation at every step.
+            </p>
+          </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
-        <div className="space-y-6">
           <div
             className={cn(
-              "glass-card flex flex-col items-center justify-center p-10 cursor-pointer transition-all",
-              dragging && "border-primary bg-primary/5",
+              "glass-card mb-8 flex cursor-pointer flex-col items-center justify-center px-6 py-14 transition-all",
+              dragging && "border-primary/40 bg-primary/[0.04] scale-[1.01]",
+              isRunning && "pointer-events-none opacity-70",
             )}
-            onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragging(true);
+            }}
             onDragLeave={() => setDragging(false)}
             onDrop={(e) => {
               e.preventDefault();
@@ -149,16 +164,25 @@ export function IntakePage() {
                 if (file) handleFile(file);
               }}
             />
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 mb-4">
-              <Upload className="h-8 w-8 text-primary" />
+            <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/15 to-accent-brand/15">
+              <Upload className="h-7 w-7 text-primary" />
             </div>
-            <p className="font-medium">Drop your process map here</p>
-            <p className="text-sm text-muted-foreground mt-1">PNG, JPG, or PDF — swim lane diagrams work best</p>
+            <p className="text-lg font-semibold">Drop your process map</p>
+            <p className="mt-1.5 text-sm text-muted-foreground">
+              PNG, JPG, or PDF · swim-lane diagrams work best
+            </p>
+            {isRunning && (
+              <p className="mt-4 animate-pulse-soft text-sm font-medium text-primary">
+                Process Analyst is reading your map…
+              </p>
+            )}
           </div>
 
           <div>
-            <p className="text-sm font-medium text-muted-foreground mb-3">Or start from an example</p>
-            <div className="grid gap-3 sm:grid-cols-3">
+            <p className="mb-4 text-center text-sm font-medium text-muted-foreground">
+              Or start from a flagship example
+            </p>
+            <div className="grid gap-4 sm:grid-cols-3">
               {EXAMPLE_CARDS.map((card) => {
                 const Icon = ICONS[card.id] || Building2;
                 return (
@@ -166,58 +190,89 @@ export function IntakePage() {
                     key={card.id}
                     onClick={() => handleExample(card.id)}
                     disabled={isRunning}
-                    className="flex flex-col items-start gap-3 rounded-xl border border-border bg-card p-4 text-left transition-all hover:border-primary/30 hover:shadow-md disabled:opacity-50"
+                    className="surface-card group flex flex-col items-start gap-4 p-5 text-left transition-all hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-[0_12px_32px_rgba(43,109,246,0.1)] disabled:opacity-50"
                   >
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/8 transition-colors group-hover:bg-primary/12">
                       <Icon className="h-5 w-5 text-primary" />
                     </div>
                     <div>
-                      <p className="font-medium text-sm">{card.label}</p>
-                      <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{card.description}</p>
-                      <p className="text-[10px] text-muted-foreground/60 mt-1">{card.industry}</p>
+                      <p className="font-semibold">{card.label}</p>
+                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                        {card.description}
+                      </p>
+                      <p className="mt-3 text-[11px] font-medium uppercase tracking-wide text-primary/70">
+                        {card.industry}
+                      </p>
                     </div>
                   </button>
                 );
               })}
             </div>
           </div>
+        </div>
+      ) : (
+        <>
+          <PageHeader
+            eyebrow="Step 1 · Process Map"
+            title={pm.title}
+            description={`${pm.subtitle || "Structured process model"} · Ask the Process Analyst to refine anything before generating the BRD.`}
+            actions={
+              <Button
+                variant="gradient"
+                onClick={() => {
+                  setStage("brd");
+                  router.push("/brd");
+                }}
+              >
+                Generate BRD
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            }
+          />
 
-          {pm && (
-            <div className="fade-in space-y-4">
-              <Card className="border-primary/20">
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-base">{pm.title}</CardTitle>
-                  <CardDescription>{pm.subtitle} · {pm.industry}</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+          <div className="workspace-grid">
+            <div className="space-y-5 fade-in">
+              <Card className="surface-card border-primary/15 overflow-hidden">
+                <CardContent className="p-0">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-border/70">
                     {[
                       { label: "Steps", value: pm.steps.length, icon: GitBranch },
-                      { label: "Swim Lanes", value: pm.lanes.length, icon: Layers },
+                      { label: "Swim lanes", value: pm.lanes.length, icon: Layers },
                       { label: "Decisions", value: pm.decisionPoints, icon: GitBranch },
                       { label: "Systems", value: pm.systems.length, icon: Building2 },
                     ].map((stat) => (
-                      <div key={stat.label} className="rounded-lg bg-muted/50 px-3 py-2 text-center">
-                        <p className="text-xl font-semibold">{stat.value}</p>
-                        <p className="text-[10px] text-muted-foreground">{stat.label}</p>
+                      <div key={stat.label} className="px-5 py-5">
+                        <p className="text-2xl font-bold tracking-tight">{stat.value}</p>
+                        <p className="mt-1 text-xs text-muted-foreground">{stat.label}</p>
                       </div>
                     ))}
                   </div>
-                  {pm.estimatedDuration && (
-                    <p className="text-xs text-muted-foreground mb-3">
-                      Estimated duration: <strong>{pm.estimatedDuration}</strong> · Confidence: <strong>{Math.round(pm.confidence * 100)}%</strong>
-                    </p>
+                  {(pm.estimatedDuration || pm.confidence) && (
+                    <div className="flex flex-wrap gap-4 border-t border-border/70 bg-muted/20 px-5 py-3 text-xs text-muted-foreground">
+                      {pm.estimatedDuration && (
+                        <span>
+                          Duration <strong className="text-foreground">{pm.estimatedDuration}</strong>
+                        </span>
+                      )}
+                      <span>
+                        Confidence{" "}
+                        <strong className="text-foreground">
+                          {Math.round(pm.confidence * 100)}%
+                        </strong>
+                      </span>
+                      {pm.industry && (
+                        <span>
+                          Industry <strong className="text-foreground">{pm.industry}</strong>
+                        </span>
+                      )}
+                    </div>
                   )}
-                  <Button variant="gradient" className="w-full" onClick={proceedToBRD}>
-                    Generate BRD
-                    <ArrowRight className="h-4 w-4" />
-                  </Button>
                 </CardContent>
               </Card>
 
               <div>
-                <p className="text-xs text-muted-foreground mb-2">Swim lanes — click to expand steps</p>
-                <div className="space-y-2">
+                <h2 className="mb-3 text-sm font-semibold">Swim lanes</h2>
+                <div className="space-y-2.5">
                   {pm.lanes.map((lane) => {
                     const laneSteps = pm.steps.filter((s) => s.lane === lane.id);
                     return (
@@ -225,30 +280,40 @@ export function IntakePage() {
                         key={lane.id}
                         title={lane.label}
                         subtitle={`${laneSteps.length} steps`}
-                        badge={lane.color ? undefined : undefined}
                         icon={
                           <div
-                            className="h-3 w-3 rounded-full shrink-0"
+                            className="h-3.5 w-3.5 rounded-full ring-4 ring-black/[0.03]"
                             style={{ backgroundColor: lane.color || "#2B6DF6" }}
                           />
                         }
                       >
-                        <div className="space-y-1.5">
+                        <div className="space-y-3">
                           {laneSteps.map((step, i) => (
-                            <div key={step.id} className="flex items-start gap-2 text-xs">
-                              <span className="text-muted-foreground font-mono w-4 shrink-0">{i + 1}.</span>
-                              <div className="flex-1">
-                                <div className="flex items-center gap-2">
-                                  <span className="font-medium">{step.label}</span>
-                                  <span className={cn("rounded px-1.5 py-0.5 text-[9px] font-medium", STEP_TYPE_COLORS[step.type])}>
+                            <div key={step.id} className="flex gap-3">
+                              <span className="mt-0.5 w-5 shrink-0 font-mono text-xs text-muted-foreground">
+                                {i + 1}
+                              </span>
+                              <div className="min-w-0 flex-1">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="text-sm font-medium">{step.label}</span>
+                                  <span
+                                    className={cn(
+                                      "rounded-md px-1.5 py-0.5 text-[10px] font-medium capitalize",
+                                      STEP_TYPE_COLORS[step.type],
+                                    )}
+                                  >
                                     {step.type}
                                   </span>
                                 </div>
                                 {step.description && (
-                                  <p className="text-muted-foreground mt-0.5">{step.description}</p>
+                                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                                    {step.description}
+                                  </p>
                                 )}
                                 {step.systems && step.systems.length > 0 && (
-                                  <TagList items={step.systems} color="primary" />
+                                  <div className="mt-2">
+                                    <TagList items={step.systems} color="primary" />
+                                  </div>
                                 )}
                               </div>
                             </div>
@@ -260,21 +325,19 @@ export function IntakePage() {
                 </div>
               </div>
 
-              <ExpandableCard title="Connected Systems" subtitle={`${pm.systems.length} integrations detected`}>
+              <ExpandableCard
+                title="Connected systems"
+                subtitle={`${pm.systems.length} integrations detected`}
+                defaultOpen
+              >
                 <TagList items={pm.systems} color="primary" />
-                <p className="text-xs text-muted-foreground mt-2">
-                  Ask the Process Analyst to add or remove systems, or explain data flow between them.
-                </p>
               </ExpandableCard>
             </div>
-          )}
-        </div>
 
-        <AgentChatPanel
-          stage="intake"
-          className="sticky top-20 h-[calc(100vh-6rem)]"
-        />
-      </div>
+            <AgentChatPanel stage="intake" />
+          </div>
+        </>
+      )}
     </div>
   );
 }

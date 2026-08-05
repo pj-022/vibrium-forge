@@ -1,7 +1,12 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { getAgentResponse, STAGE_AGENTS, STAGE_SUGGESTIONS, type ChatMessage } from "@/lib/agents/chat-responses";
+import {
+  getAgentResponse,
+  STAGE_AGENTS,
+  STAGE_SUGGESTIONS,
+  type ChatMessage,
+} from "@/lib/agents/chat-responses";
 import { useForgeStore } from "@/lib/store";
 import { cn, streamText } from "@/lib/utils";
 import { Bot, Loader2, Send, Sparkles, User } from "lucide-react";
@@ -24,23 +29,20 @@ export function AgentChatPanel({ stage, context, className, onAgentAction }: Age
   const [input, setInput] = useState("");
   const [responding, setResponding] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   const agent = STAGE_AGENTS[stage];
   const suggestions = STAGE_SUGGESTIONS[stage] || [];
 
   useEffect(() => {
-    if (messages.length === 0) {
-      setMessages([
-        {
-          id: "welcome",
-          role: "agent",
-          content: getWelcomeMessage(stage),
-          timestamp: formatTime(new Date()),
-        },
-      ]);
-    }
-  }, [stage, messages.length]);
+    setMessages([
+      {
+        id: "welcome",
+        role: "agent",
+        content: getWelcomeMessage(stage),
+        timestamp: formatTime(new Date()),
+      },
+    ]);
+  }, [stage]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
@@ -61,14 +63,24 @@ export function AgentChatPanel({ stage, context, className, onAgentAction }: Age
       setInput("");
       setResponding(true);
 
-      addLog({ agent: agent.name, message: `Instruction: "${text.trim().slice(0, 80)}${text.length > 80 ? "…" : ""}"`, level: "info" });
+      addLog({
+        agent: agent.name,
+        message: `Instruction: "${text.trim().slice(0, 80)}${text.length > 80 ? "…" : ""}"`,
+        level: "info",
+      });
 
       const responseId = crypto.randomUUID();
       const fullResponse = getAgentResponse(stage, text, context);
 
       setMessages((prev) => [
         ...prev,
-        { id: responseId, role: "agent", content: "", timestamp: formatTime(new Date()), streaming: true },
+        {
+          id: responseId,
+          role: "agent",
+          content: "",
+          timestamp: formatTime(new Date()),
+          streaming: true,
+        },
       ]);
 
       let accumulated = "";
@@ -98,43 +110,42 @@ export function AgentChatPanel({ stage, context, className, onAgentAction }: Age
   };
 
   return (
-    <div
+    <aside
       className={cn(
-        "flex flex-col rounded-2xl border border-primary/20 bg-card shadow-lg ring-1 ring-primary/5 overflow-hidden",
+        "flex h-[min(720px,calc(100vh-7.5rem))] flex-col overflow-hidden rounded-2xl border border-border/80 bg-white shadow-[0_8px_30px_rgba(15,23,42,0.06)] xl:sticky xl:top-24",
         className,
       )}
     >
-      {/* Header */}
-      <div className="border-b border-border bg-gradient-to-r from-primary/5 to-accent-brand/5 px-4 py-3">
+      <div className="border-b border-border/70 bg-gradient-to-r from-primary/[0.06] via-white to-accent-brand/[0.06] px-4 py-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-accent-brand shadow-sm">
-            <Bot className="h-4 w-4 text-white" />
+          <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-accent-brand shadow-sm">
+            <Bot className="h-5 w-5 text-white" />
+            <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-success" />
           </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold">{agent.name}</p>
-            <p className="text-[11px] text-muted-foreground truncate">{agent.subtitle}</p>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold">{agent.name}</p>
+            <p className="truncate text-xs text-muted-foreground">{agent.subtitle}</p>
           </div>
           {(responding || isRunning) && (
-            <Loader2 className="h-4 w-4 animate-spin text-primary shrink-0" />
+            <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" />
           )}
         </div>
-        <p className="mt-2 text-[11px] text-muted-foreground flex items-center gap-1">
+        <p className="mt-3 flex items-center gap-1.5 text-[11px] text-muted-foreground">
           <Sparkles className="h-3 w-3 text-primary" />
-          Tell me what to change — conversation is the primary way to edit
+          Describe changes in plain language — this is your editor
         </p>
       </div>
 
-      {/* Messages */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-4 min-h-[280px] max-h-[420px]">
+      <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
         {messages.map((msg) => (
           <div
             key={msg.id}
-            className={cn("flex gap-2.5 fade-in", msg.role === "user" ? "flex-row-reverse" : "")}
+            className={cn("flex gap-2.5 fade-in", msg.role === "user" && "flex-row-reverse")}
           >
             <div
               className={cn(
-                "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg",
-                msg.role === "user" ? "bg-muted" : "bg-primary/10",
+                "mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg",
+                msg.role === "user" ? "bg-secondary" : "bg-primary/10",
               )}
             >
               {msg.role === "user" ? (
@@ -145,27 +156,28 @@ export function AgentChatPanel({ stage, context, className, onAgentAction }: Age
             </div>
             <div
               className={cn(
-                "rounded-xl px-3 py-2 text-xs leading-relaxed max-w-[85%]",
+                "max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed",
                 msg.role === "user"
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-muted/60 text-foreground",
+                  ? "rounded-tr-md bg-primary text-primary-foreground"
+                  : "rounded-tl-md bg-muted/70 text-foreground",
               )}
             >
               <MessageContent content={msg.content} />
-              {msg.streaming && <span className="inline-block w-1.5 h-3.5 bg-primary/60 animate-pulse ml-0.5" />}
+              {msg.streaming && (
+                <span className="ml-0.5 inline-block h-3.5 w-1.5 animate-pulse bg-primary/50 align-middle" />
+              )}
             </div>
           </div>
         ))}
       </div>
 
-      {/* Suggestions */}
       {suggestions.length > 0 && !responding && (
-        <div className="px-4 pb-2 flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-1.5 border-t border-border/50 px-4 py-3">
           {suggestions.slice(0, 3).map((s) => (
             <button
               key={s.label}
               onClick={() => sendMessage(s.prompt)}
-              className="rounded-full border border-border bg-background px-2.5 py-1 text-[10px] text-muted-foreground hover:border-primary/30 hover:text-primary transition-colors"
+              className="rounded-full border border-border/80 bg-background px-2.5 py-1 text-[11px] text-muted-foreground transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary"
             >
               {s.label}
             </button>
@@ -173,22 +185,20 @@ export function AgentChatPanel({ stage, context, className, onAgentAction }: Age
         </div>
       )}
 
-      {/* Input */}
-      <div className="border-t border-border p-3 bg-muted/20">
-        <div className="flex gap-2 items-end">
+      <div className="border-t border-border/70 bg-muted/20 p-3">
+        <div className="flex items-end gap-2 rounded-2xl border border-border/80 bg-white p-2 shadow-sm focus-within:border-primary/30 focus-within:ring-2 focus-within:ring-primary/10">
           <textarea
-            ref={inputRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder={`Ask ${agent.name} to change anything…`}
+            placeholder={`Ask ${agent.name}…`}
             rows={2}
-            className="flex-1 resize-none rounded-xl border border-border bg-background px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-primary/30 placeholder:text-muted-foreground/60"
+            className="max-h-28 flex-1 resize-none bg-transparent px-2 py-1.5 text-sm outline-none placeholder:text-muted-foreground/60"
           />
           <Button
             size="icon"
             variant="gradient"
-            className="shrink-0 h-9 w-9 rounded-xl"
+            className="h-9 w-9 shrink-0 rounded-xl"
             onClick={() => sendMessage(input)}
             disabled={!input.trim() || responding}
           >
@@ -196,7 +206,7 @@ export function AgentChatPanel({ stage, context, className, onAgentAction }: Age
           </Button>
         </div>
       </div>
-    </div>
+    </aside>
   );
 }
 
@@ -206,9 +216,11 @@ function MessageContent({ content }: { content: string }) {
     <span className="whitespace-pre-wrap">
       {parts.map((part, i) =>
         part.startsWith("**") && part.endsWith("**") ? (
-          <strong key={i}>{part.slice(2, -2)}</strong>
+          <strong key={i} className="font-semibold">
+            {part.slice(2, -2)}
+          </strong>
         ) : (
-          part
+          <span key={i}>{part}</span>
         ),
       )}
     </span>
@@ -218,13 +230,13 @@ function MessageContent({ content }: { content: string }) {
 function getWelcomeMessage(stage: string): string {
   switch (stage) {
     case "intake":
-      return "I've read your process map. Tell me what to adjust — add steps, rename lanes, explain decision points, or detail integrations. I'll update the structured model instantly.";
+      return "I've read your process map. Ask me to add steps, rename lanes, explain decisions, or detail integrations — I'll update the model instantly.";
     case "brd":
-      return "Your BRD is ready for review. Ask me to expand sections, add requirements, change tone, or regenerate anything. Just describe what you want in plain language.";
+      return "Your BRD is ready. Ask me to expand a section, add requirements, change tone, or regenerate anything in plain language.";
     case "blueprint":
-      return "I've designed your automation architecture. Ask me to detail any agent or screen, add integrations, or modify the workflow. Click cards to explore — or tell me here.";
+      return "Your automation architecture is ready. Ask me to detail an agent or screen, add integrations, or adjust the workflow.";
     case "preview":
-      return "Your application is live in preview. Tell me what pages, widgets, or data to add or change. Every instruction updates the generated app.";
+      return "Your app preview is live. Tell me which pages, widgets, or data to add, remove, or change.";
     default:
       return "How can I help you refine this?";
   }

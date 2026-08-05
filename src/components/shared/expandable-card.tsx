@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 
 interface ExpandableCardProps {
@@ -30,73 +30,77 @@ export function ExpandableCard({
   return (
     <div
       className={cn(
-        "rounded-xl border border-border bg-card transition-all hover:border-primary/20 hover:shadow-sm",
-        open && "border-primary/30 shadow-md ring-1 ring-primary/5",
+        "surface-card overflow-hidden transition-all duration-200",
+        open && "ring-1 ring-primary/15 shadow-[0_8px_28px_rgba(43,109,246,0.08)]",
         className,
       )}
     >
       <button
         type="button"
-        className="flex w-full items-center gap-3 p-4 text-left"
+        className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-muted/30"
         onClick={() => {
           setOpen(!open);
           onClick?.();
         }}
       >
         {icon && <div className="shrink-0">{icon}</div>}
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2">
-            <p className="font-medium text-sm truncate">{title}</p>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="truncate text-sm font-semibold">{title}</p>
             {badge && (
-              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary shrink-0">
+              <span className="rounded-full bg-primary/8 px-2 py-0.5 text-[10px] font-medium capitalize text-primary">
                 {badge}
               </span>
             )}
           </div>
-          {subtitle && <p className="text-xs text-muted-foreground mt-0.5 truncate">{subtitle}</p>}
+          {subtitle && (
+            <p className="mt-0.5 truncate text-xs text-muted-foreground">{subtitle}</p>
+          )}
         </div>
-        {open ? (
-          <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0" />
-        ) : (
-          <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
-        )}
+        <ChevronDown
+          className={cn(
+            "h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200",
+            open && "rotate-180 text-primary",
+          )}
+        />
       </button>
       {open && (
-        <div className="border-t border-border px-4 pb-4 pt-2 fade-in">{children}</div>
+        <div className="fade-in border-t border-border/70 bg-muted/15 px-4 py-4">
+          {children}
+        </div>
       )}
     </div>
   );
 }
 
-interface DetailRowProps {
-  label: string;
-  value: React.ReactNode;
-}
-
-export function DetailRow({ label, value }: DetailRowProps) {
+export function DetailRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="flex gap-3 py-1.5 text-xs">
-      <span className="text-muted-foreground shrink-0 w-28">{label}</span>
-      <span className="text-foreground flex-1">{value}</span>
+    <div className="flex gap-3 border-b border-border/40 py-2 last:border-0">
+      <span className="w-28 shrink-0 text-xs text-muted-foreground">{label}</span>
+      <div className="min-w-0 flex-1 text-xs text-foreground">{value}</div>
     </div>
   );
 }
 
-interface TagListProps {
+export function TagList({
+  items,
+  color = "muted",
+}: {
   items: string[];
   color?: "primary" | "muted" | "success";
-}
-
-export function TagList({ items, color = "muted" }: TagListProps) {
+}) {
   const colors = {
-    primary: "bg-primary/10 text-primary",
-    muted: "bg-muted text-muted-foreground",
+    primary: "bg-primary/8 text-primary",
+    muted: "bg-secondary text-muted-foreground",
     success: "bg-success/10 text-success",
   };
   return (
-    <div className="flex flex-wrap gap-1 mt-1">
+    <div className="flex flex-wrap gap-1.5">
       {items.map((item) => (
-        <span key={item} className={cn("rounded px-1.5 py-0.5 text-[10px]", colors[color])}>
+        <span
+          key={item}
+          className={cn("rounded-md px-2 py-0.5 text-[11px] font-medium", colors[color])}
+        >
           {item}
         </span>
       ))}

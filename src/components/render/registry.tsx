@@ -250,42 +250,46 @@ export function BrowserChrome({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-border overflow-hidden shadow-xl">
-      <div className="flex items-center gap-2 border-b border-border bg-muted/50 px-4 py-2">
+    <div className="overflow-hidden rounded-2xl border border-border/80 bg-white shadow-[0_12px_40px_rgba(15,23,42,0.08)]">
+      <div className="flex items-center gap-3 border-b border-border/70 bg-slate-50 px-4 py-2.5">
         <div className="flex gap-1.5">
-          <div className="h-3 w-3 rounded-full bg-red-400" />
-          <div className="h-3 w-3 rounded-full bg-yellow-400" />
-          <div className="h-3 w-3 rounded-full bg-green-400" />
+          <div className="h-3 w-3 rounded-full bg-[#FF5F57]" />
+          <div className="h-3 w-3 rounded-full bg-[#FEBC2E]" />
+          <div className="h-3 w-3 rounded-full bg-[#28C840]" />
         </div>
-        <div className="flex-1 mx-4">
-          <div className="rounded-md bg-card border border-border px-3 py-1 text-xs text-muted-foreground text-center font-mono">
+        <div className="mx-2 flex-1">
+          <div className="rounded-lg border border-border/70 bg-white px-3 py-1.5 text-center font-mono text-xs text-muted-foreground">
             {spec.name.toLowerCase().replace(/\s+/g, "-")}.vibrium.app{activePage.route}
           </div>
         </div>
         <CheckCircle2 className="h-3.5 w-3.5 text-success" />
       </div>
-      <div className="flex min-h-[500px]">
-        <nav className="w-48 shrink-0 border-r border-border bg-card p-3">
-          <div className="mb-4">
-            <p className="font-display text-sm font-bold" style={{ color: spec.primaryColor }}>{spec.name}</p>
-            <p className="text-[10px] text-muted-foreground">{spec.tagline}</p>
+      <div className="flex min-h-[520px]">
+        <nav className="w-52 shrink-0 border-r border-border/70 bg-slate-50/80 p-4">
+          <div className="mb-5">
+            <p className="font-display text-sm font-bold" style={{ color: spec.primaryColor }}>
+              {spec.name}
+            </p>
+            <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">{spec.tagline}</p>
           </div>
-          {spec.pages.map((page) => (
-            <button
-              key={page.id}
-              onClick={() => onPageChange(page)}
-              className={cn(
-                "w-full rounded-lg px-2 py-1.5 text-left text-xs mb-0.5 transition-colors",
-                activePage.id === page.id
-                  ? "bg-primary/10 text-primary font-medium"
-                  : "text-muted-foreground hover:bg-muted",
-              )}
-            >
-              {page.name}
-            </button>
-          ))}
+          <div className="space-y-0.5">
+            {spec.pages.map((page) => (
+              <button
+                key={page.id}
+                onClick={() => onPageChange(page)}
+                className={cn(
+                  "w-full rounded-xl px-3 py-2 text-left text-xs font-medium transition-colors",
+                  activePage.id === page.id
+                    ? "bg-white text-primary shadow-sm ring-1 ring-border/60"
+                    : "text-muted-foreground hover:bg-white/70 hover:text-foreground",
+                )}
+              >
+                {page.name}
+              </button>
+            ))}
+          </div>
         </nav>
-        <div className="flex-1 p-5 bg-background overflow-auto">{children}</div>
+        <div className="flex-1 overflow-auto bg-[#F7F8FA] p-6">{children}</div>
       </div>
     </div>
   );
