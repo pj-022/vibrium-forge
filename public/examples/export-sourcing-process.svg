@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#F7F8FA"/>
+  <text x="400" y="30" text-anchor="middle" font-family="Inter,sans-serif" font-size="18" font-weight="700" fill="#1B1B1B">Export Sourcing &amp; Deal Lifecycle</text>
+  <rect x="20" y="50" width="760" height="65" fill="#2B6DF610" stroke="#2B6DF630" rx="4"/>
+  <text x="30" y="70" font-family="Inter,sans-serif" font-size="11" fill="#2B6DF6" font-weight="600">Importer (Buyer)</text>
+  <rect x="20" y="130" width="760" height="65" fill="#00C4CC10" stroke="#00C4CC30" rx="4"/>
+  <text x="30" y="150" font-family="Inter,sans-serif" font-size="11" fill="#00C4CC" font-weight="600">Sourcing Company</text>
+  <rect x="20" y="210" width="760" height="65" fill="#10B98110" stroke="#10B98130" rx="4"/>
+  <text x="30" y="230" font-family="Inter,sans-serif" font-size="11" fill="#10B981" font-weight="600">AI Agents</text>
+  <rect x="20" y="290" width="760" height="65" fill="#7C3AED10" stroke="#7C3AED30" rx="4"/>
+  <text x="30" y="310" font-family="Inter,sans-serif" font-size="11" fill="#7C3AED" font-weight="600">Manufacturer</text>
+  <rect x="20" y="370" width="760" height="65" fill="#F59E0B10" stroke="#F59E0B30" rx="4"/>
+  <text x="30" y="390" font-family="Inter,sans-serif" font-size="11" fill="#F59E0B" font-weight="600">Logistics</text>
+  <rect x="40" y="60" width="70" height="28" fill="#2B6DF6" rx="6"/><text x="75" y="78" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="white">RFQ</text>
+  <rect x="140" y="220" width="80" height="28" fill="#10B981" rx="6"/><text x="180" y="238" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="white">AI Match</text>
+  <rect x="250" y="220" width="80" height="28" fill="#10B981" rx="6"/><text x="290" y="238" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="white">Dispatch RFQ</text>
+  <rect x="360" y="300" width="70" height="28" fill="#7C3AED" rx="6"/><text x="395" y="318" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="white">Quotes</text>
+  <rect x="460" y="220" width="80" height="28" fill="#10B981" rx="6"/><text x="500" y="238" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="white">Compare</text>
+  <rect x="570" y="140" width="70" height="28" fill="#00C4CC" rx="6"/><text x="605" y="158" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="white">Negotiate</text>
+  <rect x="670" y="220" width="80" height="28" fill="#10B981" rx="6"/><text x="710" y="238" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="white">Production</text>
+  <rect x="670" y="380" width="80" height="28" fill="#F59E0B" rx="6"/><text x="710" y="398" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="white">Ship &amp; BL</text>
+  <rect x="700" y="60" width="70" height="28" fill="#2B6DF6" rx="6"/><text x="735" y="78" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="white">Customs</text>
+</svg>

@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Vibrium Forge
 
-## Getting Started
+**Process Map → BRD → Automation Blueprint → Live Application**
 
-First, run the development server:
+A production-grade demo showcasing how Vibrium AI transforms a business process diagram into a fully automated, AI-enabled web application.
+
+## Demo Flow
+
+1. **Intake** — Upload a process map or pick from 3 flagship examples (HR Hiring, Pinelabs Lead Sourcing, Export Trade)
+2. **BRD** — AI generates a detailed Business Requirements Document with editable sections, citations, and export
+3. **Blueprint** — Automation blueprint with digital workers, Vibrium Flow workflow graph, screen map, integrations
+4. **Live App** — Generated application preview with working navigation, KPIs, tables, kanban, and agent activity
+
+## Quick Start
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Deploy to Vercel
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+vercel deploy
+```
 
-## Learn More
+No env vars required for the seeded demo. To enable vision LLM fallback for custom uploads:
 
-To learn more about Next.js, take a look at the following resources:
+```
+GOOGLE_GENERATIVE_AI_API_KEY=your_key
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Architecture
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Next.js 16** App Router, React 19, Tailwind v4
+- **Typed contracts**: ProcessMap → BRD → Blueprint → AppSpec
+- **Seeded replay** for 3 known examples with realistic agent logs
+- **Vision LLM fallback** via `/api/analyze` for unrecognized uploads
+- **Zustand** persisted state, **React Flow** workflow canvas, **Recharts** charts
 
-## Deploy on Vercel
+## Examples
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Example | Industry | Agents | Pages |
+|---------|----------|--------|-------|
+| HR Hiring | Human Resources | 8 | 3 |
+| Pinelabs Lead Sourcing | Sales & Marketing | 6 | 3 |
+| Export Sourcing | International Trade | 11 | 3 |

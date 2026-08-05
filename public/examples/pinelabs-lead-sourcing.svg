@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" fill="#F7F8FA"/>
+  <text x="400" y="30" text-anchor="middle" font-family="Inter,sans-serif" font-size="18" font-weight="700" fill="#1B1B1B">B2B Lead Sourcing &amp; Outreach</text>
+  <rect x="20" y="50" width="760" height="80" fill="#2B6DF610" stroke="#2B6DF630" rx="4"/>
+  <text x="30" y="70" font-family="Inter,sans-serif" font-size="11" fill="#2B6DF6" font-weight="600">Sales Ops</text>
+  <rect x="20" y="150" width="760" height="80" fill="#10B98110" stroke="#10B98130" rx="4"/>
+  <text x="30" y="170" font-family="Inter,sans-serif" font-size="11" fill="#10B981" font-weight="600">AI Agents</text>
+  <rect x="20" y="250" width="760" height="80" fill="#64748B10" stroke="#64748B30" rx="4"/>
+  <text x="30" y="270" font-family="Inter,sans-serif" font-size="11" fill="#64748B" font-weight="600">Systems (Lusha, Vibrium, CRM)</text>
+  <rect x="40" y="60" width="80" height="30" fill="#2B6DF6" rx="6"/><text x="80" y="80" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="white">Configure ICP</text>
+  <rect x="160" y="260" width="80" height="30" fill="#64748B" rx="6"/><text x="200" y="280" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="white">Lusha Import</text>
+  <rect x="280" y="160" width="80" height="30" fill="#10B981" rx="6"/><text x="320" y="180" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="white">ICP Match?</text>
+  <rect x="400" y="160" width="90" height="30" fill="#10B981" rx="6"/><text x="445" y="180" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="white">Email Draft</text>
+  <rect x="530" y="60" width="70" height="30" fill="#F59E0B" rx="6"/><text x="565" y="80" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="white">Review</text>
+  <rect x="640" y="260" width="80" height="30" fill="#64748B" rx="6"/><text x="680" y="280" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="white">Send Email</text>
+  <rect x="640" y="160" width="90" height="30" fill="#00C4CC" rx="6"/><text x="685" y="180" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="white">WhatsApp</text>
+  <rect x="700" y="350" width="80" height="30" fill="#7C3AED" rx="6"/><text x="740" y="370" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="white">CRM Sync</text>
+</svg>
