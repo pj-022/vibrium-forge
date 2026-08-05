@@ -4,15 +4,16 @@ const ts = "2026-08-05T10:00:00.000Z";
 
 export const exportSeed: SeedPackage = {
   id: "export-sourcing",
-  label: "Export Sourcing Flow",
-  description: "120-day export deal lifecycle from RFQ to customs clearance",
-  industry: "International Trade",
+  label: "Export Revenue Platform",
+  description: "Protect and accelerate deal margin across the 120-day export lifecycle",
+  industry: "Trade & Revenue",
   imageHint: "export-sourcing-process.png",
+  samplePrompt: `We are a sourcing company between European importers and Asian manufacturers. A typical deal runs 120–180 days: RFQ intake, supplier match, multi-channel quote chase, landed-cost comparison, sampling, PI/PO and advance, production monitoring, PSI inspection, booking/BL, transit and balance payment, then customs clearance. Manual coordination causes delay risk and margin leakage. We need AI digital workers to automate outreach, predict delays, validate docs, and keep buyers updated — so more deals close on time at protected margin.`,
   processMap: {
     id: "pm-export",
-    title: "Export Sourcing & Deal Lifecycle",
-    subtitle: "RFQ Intake to Customs Clearance",
-    industry: "International Trade",
+    title: "Export Revenue Platform",
+    subtitle: "RFQ to Payment — Margin-Protected Deal Flow",
+    industry: "Trade & Revenue",
     exampleId: "export-sourcing",
     lanes: [
       { id: "buyer", label: "Importer (Buyer)", color: "#2B6DF6" },
@@ -45,7 +46,7 @@ export const exportSeed: SeedPackage = {
   brd: {
     id: "brd-export",
     processMapId: "pm-export",
-    title: "Vibrium Trade — Export Automation BRD",
+    title: "Export Revenue Platform — BRD",
     version: 1,
     status: "draft",
     generatedAt: ts,
@@ -55,7 +56,7 @@ export const exportSeed: SeedPackage = {
         id: "exec",
         type: "executive_summary",
         title: "Executive Summary",
-        content: "Vibrium Trade is an AI-powered export/import automation platform for sourcing companies. Eleven digital workers orchestrate the 120–180 day deal lifecycle from RFQ intake through customs clearance — automating supplier matching, quote comparison, production monitoring, inspection scheduling, and logistics tracking with grounded AI insights.",
+        content: "Export Revenue Platform automates the full export/import deal lifecycle for sourcing companies. Eleven digital workers orchestrate the 120–180 day journey from RFQ through customs clearance — accelerating deal close, protecting margin, and reducing delay risk with grounded AI insights.",
         confidence: 0.97,
         citations: [{ stepId: "s1", stepLabel: "RFQ received", relevance: "Deal entry point" }],
         lastUpdated: ts,
@@ -184,7 +185,7 @@ export const exportSeed: SeedPackage = {
   blueprint: {
     id: "bp-export",
     brdId: "brd-export",
-    title: "Vibrium Trade — Automation Blueprint",
+    title: "Export Revenue Platform — Automation Blueprint",
     version: 1,
     generatedAt: ts,
     updatedAt: ts,
@@ -263,7 +264,7 @@ export const exportSeed: SeedPackage = {
   appSpec: {
     id: "app-export",
     blueprintId: "bp-export",
-    name: "Vibrium Trade",
+    name: "Export Revenue Platform",
     tagline: "AI-powered export automation & intelligence",
     primaryColor: "#2B6DF6",
     accentColor: "#00C4CC",

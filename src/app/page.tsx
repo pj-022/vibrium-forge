@@ -1,5 +1,5 @@
-import { IntakePage } from "@/components/intake/intake-page";
+import { PromptPage } from "@/components/prompt/prompt-page";
 
 export default function Home() {
-  return <IntakePage />;
+  return <PromptPage />;
 }

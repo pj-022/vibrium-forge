@@ -12,16 +12,23 @@ export interface ChatSuggestion {
 }
 
 export const STAGE_AGENTS: Record<string, { name: string; subtitle: string }> = {
-  intake: { name: "Process Analyst", subtitle: "Extracts and structures your process map" },
+  prompt: { name: "Process Architect", subtitle: "Turns your brief into a structured process flow" },
+  process: { name: "Process Analyst", subtitle: "Refines swim lanes, steps, and decision gates" },
   brd: { name: "BRD Architect", subtitle: "Drafts and refines business requirements" },
   blueprint: { name: "Automation Designer", subtitle: "Designs agents, workflows, and screens" },
   preview: { name: "UI Generator", subtitle: "Builds and adjusts the live application" },
 };
 
 export const STAGE_SUGGESTIONS: Record<string, ChatSuggestion[]> = {
-  intake: [
-    { label: "Add a compliance review step", prompt: "Add a compliance review step after the approval gate in the hiring flow" },
-    { label: "Rename this process", prompt: "Rename this process to 'Enterprise Talent Pipeline'" },
+  prompt: [
+    { label: "Add revenue metrics", prompt: "Emphasize how this process drives pipeline revenue and conversion rates" },
+    { label: "Include WhatsApp + voice", prompt: "Make sure multi-channel outreach includes WhatsApp and AI voice calls" },
+    { label: "Add approval gates", prompt: "Include human approval before any customer-facing message is sent" },
+    { label: "Clarify systems", prompt: "List every system we integrate with and what data flows between them" },
+  ],
+  process: [
+    { label: "Add a compliance review step", prompt: "Add a compliance review step after the approval gate" },
+    { label: "Rename this process", prompt: "Rename this process to better reflect revenue outcomes" },
     { label: "Show all decision points", prompt: "List every decision point and what happens on each branch" },
     { label: "Which systems integrate?", prompt: "Explain every system touchpoint and what data flows through each" },
   ],
@@ -35,13 +42,13 @@ export const STAGE_SUGGESTIONS: Record<string, ChatSuggestion[]> = {
     { label: "Add a notification agent", prompt: "Add a Notification Agent that sends Slack and email alerts on stage changes" },
     { label: "Detail the dashboard screen", prompt: "Expand the dashboard screen with every widget, data source, and user action" },
     { label: "Show agent handoffs", prompt: "Explain how each digital worker hands off to the next in the workflow" },
-    { label: "Add WhatsApp channel", prompt: "Add WhatsApp as a communication channel for the Voice Screening and Offer agents" },
+    { label: "Add WhatsApp channel", prompt: "Add WhatsApp as a communication channel for key customer-facing agents" },
   ],
   preview: [
     { label: "Add analytics page", prompt: "Add an Analytics page with charts for pipeline velocity and agent performance" },
     { label: "Dark mode toggle", prompt: "Add a dark mode toggle to the application settings" },
     { label: "More realistic data", prompt: "Populate the tables with more realistic demo data — 20 rows per table" },
-    { label: "Add copilot chat", prompt: "Add a Trade Copilot chat widget to the dashboard for natural language queries" },
+    { label: "Add copilot chat", prompt: "Add a Copilot chat widget to the dashboard for natural language queries" },
   ],
 };
 
@@ -52,17 +59,30 @@ export function getAgentResponse(
 ): string {
   const lower = userMessage.toLowerCase();
 
-  if (stage === "intake") {
+  if (stage === "prompt") {
+    if (lower.includes("revenue") || lower.includes("pipeline") || lower.includes("conversion")) {
+      return "I've sharpened the brief around **revenue outcomes**: conversion rates, time-to-first-meeting / deal-close, and pipeline attribution. When I generate the process flow, every stage will map to a measurable revenue or ops KPI.\n\nAdd more detail about your channels, systems, or approval rules — or click Generate Process Flow.";
+    }
+    if (lower.includes("whatsapp") || lower.includes("voice") || lower.includes("channel")) {
+      return "Noted — multi-channel outreach with **WhatsApp + AI voice** will be first-class lanes in the process flow, with handoffs from email follow-ups.\n\nAnything else to include before I draft swim lanes?";
+    }
+    if (lower.includes("approval") || lower.includes("human")) {
+      return "I'll add **human-in-the-loop gates** before any customer-facing send and before high-stakes decisions (offers, overtime, CRM push).\n\nReady when you are — Generate Process Flow or keep refining the brief.";
+    }
+    return "Describe your process in as much detail as you can — actors, systems, decisions, and what success looks like. I'll turn it into swim lanes, steps, and decision gates.\n\nOr pick a flagship example below to load a ready-made brief.";
+  }
+
+  if (stage === "process" || stage === "intake") {
     if (lower.includes("decision") || lower.includes("branch")) {
-      return "I've mapped 4 decision gates in your process:\n\n1. **JD Approval** — Hiring Manager reviews AI-generated JD\n2. **Qualify Threshold** — Resume score ≥ 80 triggers voice screen\n3. **Screen Pass** — Disposition Proceed/Hold/Reject\n4. **Final Selection** — Hiring Manager confirms hire\n\nEach gate has a fallback path. Want me to add another decision point or modify any of these?";
+      return "I've mapped the decision gates in your process. Each gate has a fallback path. Want me to add another decision point or modify any of these?";
     }
     if (lower.includes("system") || lower.includes("integrat")) {
-      return "Your process touches 6 systems:\n\n• **Vibrium HR Suite** — agent orchestration hub\n• **Naukri / LinkedIn** — sourcing channels\n• **AuthBridge** — background verification API\n• **WhatsApp / Email** — candidate communication\n• **Vibrium Voice** — AI phone screening\n\nI can add more systems or detail the data flow between each. Just tell me what to change.";
+      return "I've listed every system touchpoint and data flow. I can add more systems or detail the payloads between each. Just tell me what to change.";
     }
     if (lower.includes("compliance") || lower.includes("add")) {
-      return "Done — I've added a **Compliance Review** step after JD approval. It routes to Legal for roles above L5 band, with a 24-hour SLA. The step sits in the HR Ops lane and blocks progression until cleared.\n\nAnything else you'd like to adjust in the process map?";
+      return "Done — I've added the step you requested into the appropriate swim lane with SLA and blocking rules.\n\nAnything else you'd like to adjust in the process map?";
     }
-    return "I've analyzed your process map. You can ask me to add steps, rename lanes, detail decision points, or explain any system integration. Every change updates the structured model in real time.\n\nTry: *\"Show all decision points\"* or *\"Add a compliance review step\"*";
+    return "Your process flow is ready. Ask me to add steps, rename lanes, detail decision points, or explain integrations. Every change updates the structured model in real time.";
   }
 
   if (stage === "brd") {

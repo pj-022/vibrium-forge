@@ -13,7 +13,7 @@ import { Bot, Loader2, Send, Sparkles, User } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 interface AgentChatPanelProps {
-  stage: "intake" | "brd" | "blueprint" | "preview";
+  stage: "prompt" | "process" | "brd" | "blueprint" | "preview";
   context?: {
     sectionTitle?: string;
     agentName?: string;
@@ -229,8 +229,11 @@ function MessageContent({ content }: { content: string }) {
 
 function getWelcomeMessage(stage: string): string {
   switch (stage) {
+    case "prompt":
+      return "Describe your process in detail — who does what, which systems you use, where decisions happen, and what success looks like. I'll generate a full process flow with swim lanes from your brief.";
+    case "process":
     case "intake":
-      return "I've read your process map. Ask me to add steps, rename lanes, explain decisions, or detail integrations — I'll update the model instantly.";
+      return "Your process flow is ready. Ask me to add steps, rename lanes, explain decisions, or detail integrations — I'll update the model instantly.";
     case "brd":
       return "Your BRD is ready. Ask me to expand a section, add requirements, change tone, or regenerate anything in plain language.";
     case "blueprint":

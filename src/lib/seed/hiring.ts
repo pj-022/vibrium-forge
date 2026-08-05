@@ -4,13 +4,14 @@ const ts = "2026-08-05T10:00:00.000Z";
 
 export const hiringSeed: SeedPackage = {
   id: "hiring",
-  label: "HR Hiring Flow",
-  description: "End-to-end talent acquisition from requisition to onboarding",
+  label: "HR Suite",
+  description: "Hire-to-retire automation — requisition through onboarding and shared services",
   industry: "Human Resources",
   imageHint: "hiring-process-map.png",
+  samplePrompt: `We run enterprise talent acquisition across India and SEA. Hiring managers raise a requisition, TA publishes roles on Naukri and LinkedIn, we screen hundreds of resumes, run AI phone screens, schedule interviews, complete AuthBridge BGV, then draft and send offers via WhatsApp and email. We need the full hiring lifecycle automated with human approval on JD, final selection, and offer release — so HR ops spends less time chasing candidates and more time on judgment calls.`,
   processMap: {
     id: "pm-hiring",
-    title: "Talent Acquisition & Hiring",
+    title: "HR Suite — Talent Acquisition",
     subtitle: "Requisition to Offer Acceptance",
     industry: "Human Resources",
     exampleId: "hiring",

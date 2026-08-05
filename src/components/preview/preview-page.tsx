@@ -101,7 +101,7 @@ export function PreviewPage() {
   return (
     <div className="page-shell py-8">
       <PageHeader
-        eyebrow="Step 4 · Live Application"
+        eyebrow="Step 5 · Live Application"
         title={appSpec ? appSpec.name : "Generating Application…"}
         description={
           appSpec

@@ -4,15 +4,16 @@ const ts = "2026-08-05T10:00:00.000Z";
 
 export const pinelabsSeed: SeedPackage = {
   id: "pinelabs-leadgen",
-  label: "Pinelabs Lead Sourcing",
-  description: "B2B lead orchestration from Lusha import to CRM sync",
-  industry: "Sales & Marketing",
+  label: "Lead-to-Revenue Funnel",
+  description: "Turn ICP-matched prospects into pipeline revenue — Lusha to outreach to CRM",
+  industry: "Sales & Revenue",
   imageHint: "pinelabs-lead-sourcing.png",
+  samplePrompt: `Our B2B sales team sells payment and engagement products to Indian retail and banking. We import prospects from Lusha, qualify against ICP profiles (Campaign IQ, PayByPoints, Scan & Go, etc.), generate persona-tier email drafts, get human approval, send via Vibrium Email, auto follow-up, then escalate to WhatsApp and AI calls before syncing won interest into LeadSquared. Goal: more qualified meetings per rep and shorter lead-to-revenue cycle with full audit of every outreach step.`,
   processMap: {
     id: "pm-pinelabs",
-    title: "B2B Lead Sourcing & Outreach",
-    subtitle: "Lusha Import to LeadSquared CRM",
-    industry: "Sales & Marketing",
+    title: "Lead-to-Revenue Funnel",
+    subtitle: "Prospect Import → Outreach → CRM Revenue",
+    industry: "Sales & Revenue",
     exampleId: "pinelabs-leadgen",
     lanes: [
       { id: "ops", label: "Sales Ops", color: "#2B6DF6" },
@@ -43,7 +44,7 @@ export const pinelabsSeed: SeedPackage = {
   brd: {
     id: "brd-pinelabs",
     processMapId: "pm-pinelabs",
-    title: "Vibrium Lead Orchestration Platform — BRD",
+    title: "Lead-to-Revenue Funnel — BRD",
     version: 1,
     status: "draft",
     generatedAt: ts,
@@ -53,7 +54,7 @@ export const pinelabsSeed: SeedPackage = {
         id: "exec",
         type: "executive_summary",
         title: "Executive Summary",
-        content: "The Vibrium Lead Orchestration Platform automates B2B lead sourcing for Pinelabs' payments product portfolio. From Lusha prospect import through ICP qualification, AI-generated email drafts, multi-channel outreach (email → WhatsApp → AI call), and LeadSquared CRM sync — reducing manual outreach effort by 75% while maintaining human approval gates.",
+        content: "Lead-to-Revenue Funnel automates B2B prospect-to-pipeline conversion for payments and engagement products. From Lusha import through ICP qualification, AI email drafts, multi-channel outreach (email → WhatsApp → AI call), and LeadSquared CRM sync — more qualified meetings per rep and a shorter lead-to-revenue cycle with human approval gates intact.",
         confidence: 0.95,
         citations: [{ stepId: "s2", stepLabel: "Import from Lusha", relevance: "Entry point" }],
         lastUpdated: ts,
@@ -193,7 +194,7 @@ export const pinelabsSeed: SeedPackage = {
   blueprint: {
     id: "bp-pinelabs",
     brdId: "brd-pinelabs",
-    title: "Pinelabs Lead Orchestration — Automation Blueprint",
+    title: "Lead-to-Revenue Funnel — Automation Blueprint",
     version: 1,
     generatedAt: ts,
     updatedAt: ts,
@@ -265,7 +266,7 @@ export const pinelabsSeed: SeedPackage = {
   appSpec: {
     id: "app-pinelabs",
     blueprintId: "bp-pinelabs",
-    name: "Vibrium Lead Orchestration",
+    name: "Lead-to-Revenue Funnel",
     tagline: "AI-powered B2B lead sourcing for Pinelabs",
     primaryColor: "#2B6DF6",
     accentColor: "#00C4CC",

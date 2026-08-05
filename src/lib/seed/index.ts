@@ -14,6 +14,8 @@ export interface SeedPackage {
   industry: string;
   imageHint: string;
   liveUrl?: string;
+  /** Sample client brief used when starting from this example. */
+  samplePrompt: string;
   processMap: ProcessMap;
   brd: BRDDocument;
   blueprint: BlueprintDocument;
@@ -40,6 +42,7 @@ export const EXAMPLE_CARDS = Object.values(PACKAGES).map((p) => ({
   industry: p.industry,
   imageHint: p.imageHint,
   liveUrl: p.liveUrl ?? LIVE_DEMO_URLS[p.id],
+  samplePrompt: p.samplePrompt,
 }));
 
 export function getSeedPackage(id: ExampleId): SeedPackage {
@@ -50,29 +53,37 @@ export function detectExample(filename: string): ExampleId | undefined {
   const lower = filename.toLowerCase();
   if (
     lower.includes("hiring") ||
-    lower.includes("hr") ||
+    lower.includes("hr ") ||
     lower.includes("talent") ||
-    lower.includes("recruit")
+    lower.includes("recruit") ||
+    lower.includes("requisition")
   ) {
     return "hiring";
-  }
-  if (
-    lower.includes("pinelab") ||
-    lower.includes("lead") ||
-    lower.includes("sourcing") ||
-    lower.includes("icp") ||
-    lower.includes("lusha")
-  ) {
-    return "pinelabs-leadgen";
   }
   if (
     lower.includes("export") ||
     lower.includes("trade") ||
     lower.includes("import") ||
     lower.includes("rfq") ||
-    lower.includes("shipping")
+    lower.includes("shipping") ||
+    lower.includes("landed-cost") ||
+    lower.includes("margin")
   ) {
     return "export-sourcing";
+  }
+  if (
+    lower.includes("pinelab") ||
+    lower.includes("lead-to-revenue") ||
+    lower.includes("lusha") ||
+    lower.includes("leadsquared") ||
+    lower.includes("icp") ||
+    lower.includes("pipeline") ||
+    lower.includes("outreach")
+  ) {
+    return "pinelabs-leadgen";
+  }
+  if (lower.includes("lead") || lower.includes("prospect")) {
+    return "pinelabs-leadgen";
   }
   return undefined;
 }

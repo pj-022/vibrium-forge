@@ -8,14 +8,14 @@ import { useRouter } from "next/navigation";
 
 const CHAPTERS = [
   {
-    title: "Welcome",
-    description: "Upload a process map or pick a flagship example",
+    title: "Process brief",
+    description: "Describe the process in detail or load a flagship example",
     route: "/",
   },
   {
-    title: "Process analysis",
-    description: "Watch the Process Analyst extract your workflow",
-    route: "/",
+    title: "Process flow",
+    description: "Swim lanes, workflows, and decision gates from your brief",
+    route: "/process",
   },
   {
     title: "BRD generation",

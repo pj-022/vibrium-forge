@@ -319,7 +319,7 @@ export function BlueprintWorkspace() {
   return (
     <div className="page-shell py-8">
       <PageHeader
-        eyebrow="Step 3 · Automation Blueprint"
+        eyebrow="Step 4 · Automation Blueprint"
         title={blueprint?.title || "Generating Blueprint…"}
         description={
           blueprint

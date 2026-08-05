@@ -38,6 +38,7 @@ interface ForgeState {
   syncTime: string;
 
   setProject: (project: ForgeProject | null) => void;
+  updatePrompt: (prompt: string) => void;
   updateProcessMap: (map: ProcessMap) => void;
   updateBRD: (brd: BRDDocument) => void;
   updateBlueprint: (blueprint: BlueprintDocument) => void;
@@ -73,6 +74,12 @@ export const useForgeStore = create<ForgeState>()(
       }),
 
       setProject: (project) => set({ project }),
+      updatePrompt: (prompt) =>
+        set((s) =>
+          s.project
+            ? { project: { ...s.project, prompt, updatedAt: now() } }
+            : {},
+        ),
       updateProcessMap: (processMap) =>
         set((s) =>
           s.project
@@ -157,12 +164,13 @@ export const useForgeStore = create<ForgeState>()(
   ),
 );
 
-export function createProject(name: string): ForgeProject {
+export function createProject(name: string, prompt?: string): ForgeProject {
   const ts = now();
   return {
     id: crypto.randomUUID(),
     name,
-    stage: "intake",
+    stage: "prompt",
+    prompt,
     createdAt: ts,
     updatedAt: ts,
   };

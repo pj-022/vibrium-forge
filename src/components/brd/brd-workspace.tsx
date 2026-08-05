@@ -97,9 +97,9 @@ export function BRDWorkspace() {
   if (!project?.processMap) {
     return (
       <div className="page-shell py-20 text-center">
-        <p className="text-muted-foreground">Upload a process map first.</p>
-        <Button className="mt-4" onClick={() => router.push("/")}>
-          Go to Intake
+        <p className="text-muted-foreground">Generate a process flow first.</p>
+        <Button className="mt-4" onClick={() => router.push("/process")}>
+          Go to Process
         </Button>
       </div>
     );
@@ -110,7 +110,7 @@ export function BRDWorkspace() {
   return (
     <div className="page-shell py-8">
       <PageHeader
-        eyebrow="Step 2 · Business Requirements"
+        eyebrow="Step 3 · Business Requirements"
         title={brd?.title || "Generating BRD…"}
         description={
           brd

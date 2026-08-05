@@ -9,12 +9,13 @@ import {
   FileText,
   LayoutDashboard,
   Map,
+  MessageSquareText,
   Monitor,
   RotateCcw,
   Sparkles,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 const STAGES: {
   id: PipelineStage;
@@ -23,20 +24,23 @@ const STAGES: {
   href: string;
   icon: React.ElementType;
 }[] = [
-  { id: "intake", label: "Process", short: "1", href: "/", icon: Map },
-  { id: "brd", label: "BRD", short: "2", href: "/brd", icon: FileText },
-  { id: "blueprint", label: "Blueprint", short: "3", href: "/blueprint", icon: LayoutDashboard },
-  { id: "preview", label: "App", short: "4", href: "/preview", icon: Monitor },
+  { id: "prompt", label: "Prompt", short: "1", href: "/", icon: MessageSquareText },
+  { id: "process", label: "Process", short: "2", href: "/process", icon: Map },
+  { id: "brd", label: "BRD", short: "3", href: "/brd", icon: FileText },
+  { id: "blueprint", label: "Blueprint", short: "4", href: "/blueprint", icon: LayoutDashboard },
+  { id: "preview", label: "App", short: "5", href: "/preview", icon: Monitor },
 ];
 
 export function Topbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const project = useForgeStore((s) => s.project);
   const syncTime = useForgeStore((s) => s.syncTime);
   const resetDemo = useForgeStore((s) => s.resetDemo);
 
   const completed = new Set<PipelineStage>();
-  if (project?.processMap) completed.add("intake");
+  if (project?.prompt || project?.processMap) completed.add("prompt");
+  if (project?.processMap) completed.add("process");
   if (project?.brd) completed.add("brd");
   if (project?.blueprint) completed.add("blueprint");
   if (project?.appSpec) completed.add("preview");
@@ -52,7 +56,7 @@ export function Topbar() {
               </div>
               <div className="leading-tight">
                 <p className="font-display text-[15px] font-bold tracking-tight">Vibrium Forge</p>
-                <p className="text-[11px] text-muted-foreground">Process → Application</p>
+                <p className="text-[11px] text-muted-foreground">Brief → Process → App</p>
               </div>
             </Link>
 
@@ -63,16 +67,19 @@ export function Topbar() {
                   const isDone = completed.has(stage.id);
                   const isCurrent =
                     pathname === stage.href ||
-                    (stage.id === "intake" && pathname === "/") ||
-                    project.stage === stage.id;
-                  const unlocked = isDone || isCurrent || completed.size >= i;
+                    (stage.id === "prompt" && pathname === "/");
+                  const unlocked =
+                    stage.id === "prompt" ||
+                    isDone ||
+                    isCurrent ||
+                    (i > 0 && completed.has(STAGES[i - 1].id));
 
                   return (
                     <div key={stage.id} className="flex items-center">
                       {i > 0 && (
                         <div
                           className={cn(
-                            "mx-1 h-px w-5 lg:w-8",
+                            "mx-1 h-px w-4 lg:w-6",
                             isDone || isCurrent ? "bg-primary/40" : "bg-border",
                           )}
                         />
@@ -80,7 +87,7 @@ export function Topbar() {
                       <Link
                         href={unlocked ? stage.href : "#"}
                         className={cn(
-                          "inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium transition-all",
+                          "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-sm font-medium transition-all lg:gap-2 lg:px-3",
                           isCurrent && "bg-primary text-white shadow-sm shadow-primary/25",
                           !isCurrent && isDone && "bg-primary/8 text-primary hover:bg-primary/12",
                           !isCurrent && !isDone && unlocked && "text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -113,7 +120,10 @@ export function Topbar() {
             <Button
               variant="outline"
               size="sm"
-              onClick={resetDemo}
+              onClick={() => {
+                resetDemo();
+                router.push("/");
+              }}
               className="rounded-full border-border/80 bg-white"
             >
               <RotateCcw className="h-3.5 w-3.5" />

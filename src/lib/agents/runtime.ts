@@ -20,13 +20,22 @@ export interface RunAgentInput {
   exampleId?: ExampleId;
   imageBase64?: string;
   imageName?: string;
+  promptText?: string;
   instruction?: string;
 }
 
+const PROMPT_LOGS = [
+  { agent: "Process Architect", message: "Reading your process brief…", delay: 500 },
+  { agent: "Process Architect", message: "Identifying actors, systems, and decision gates…", delay: 700 },
+  { agent: "Process Architect", message: "Drafting swim lanes and workflow steps…", delay: 800 },
+  { agent: "Process Architect", message: "Mapping handoffs and human-in-the-loop points…", delay: 600 },
+  { agent: "Process Architect", message: "Finalizing structured process model…", delay: 500 },
+];
+
 const ANALYZE_LOGS = [
-  { agent: "Process Analyst", message: "Loading process map image…", delay: 400 },
+  { agent: "Process Analyst", message: "Loading process map…", delay: 400 },
   { agent: "Process Analyst", message: "Detecting swim lanes and role boundaries…", delay: 600 },
-  { agent: "Vision Engine", message: "Extracting process steps and decision nodes…", delay: 800 },
+  { agent: "Process Analyst", message: "Extracting process steps and decision nodes…", delay: 800 },
   { agent: "Process Analyst", message: "Mapping systems and integration touchpoints…", delay: 500 },
   { agent: "Process Analyst", message: "Building structured process model…", delay: 700 },
 ];
@@ -57,6 +66,8 @@ const APPSPEC_LOGS = [
 
 function logsForStage(stage: AgentStage) {
   switch (stage) {
+    case "prompt":
+      return PROMPT_LOGS;
     case "analyze":
       return ANALYZE_LOGS;
     case "brd":
@@ -81,6 +92,7 @@ async function* replaySeeded(
   }
 
   switch (stage) {
+    case "prompt":
     case "analyze":
       yield { type: "done", result: pkg.processMap };
       break;
@@ -304,15 +316,19 @@ export async function* runAgent(input: RunAgentInput): AsyncGenerator<AgentEvent
   const exampleId =
     input.exampleId ||
     input.processMap?.exampleId ||
-    (input.imageName ? detectExample(input.imageName) : undefined);
+    (input.imageName ? detectExample(input.imageName) : undefined) ||
+    (input.promptText ? detectExample(input.promptText) : undefined);
 
   if (exampleId && !input.instruction) {
     yield* replaySeeded(input.stage, exampleId);
     return;
   }
 
-  if (input.stage === "analyze" && input.imageBase64) {
-    yield* callLlmFallback(input.stage, input);
+  if ((input.stage === "analyze" || input.stage === "prompt") && (input.imageBase64 || input.promptText)) {
+    yield* callLlmFallback(input.stage === "prompt" ? "analyze" : input.stage, {
+      ...input,
+      stage: "analyze",
+    });
     return;
   }
 
@@ -321,7 +337,10 @@ export async function* runAgent(input: RunAgentInput): AsyncGenerator<AgentEvent
     return;
   }
 
-  yield* callLlmFallback(input.stage, input);
+  yield* callLlmFallback(input.stage === "prompt" ? "analyze" : input.stage, {
+    ...input,
+    stage: input.stage === "prompt" ? "analyze" : input.stage,
+  });
 }
 
 export async function consumeAgent(
