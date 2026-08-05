@@ -2,6 +2,7 @@
 
 import { AgentChatPanel } from "@/components/agents/agent-chat-panel";
 import { PageHeader } from "@/components/layout/page-header";
+import { SwimlaneDiagram } from "@/components/process/swimlane-diagram";
 import { ExpandableCard, TagList } from "@/components/shared/expandable-card";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -89,46 +90,50 @@ export function ProcessPage() {
         }
       />
 
+      <div className="mb-5 fade-in space-y-5">
+        <Card className="surface-card border-primary/15 overflow-hidden">
+          <CardContent className="p-0">
+            <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-border/70">
+              {[
+                { label: "Steps", value: pm.steps.length, icon: GitBranch },
+                { label: "Swim lanes", value: pm.lanes.length, icon: Layers },
+                { label: "Decisions", value: pm.decisionPoints, icon: GitBranch },
+                { label: "Systems", value: pm.systems.length, icon: Building2 },
+              ].map((stat) => (
+                <div key={stat.label} className="px-5 py-5">
+                  <p className="text-2xl font-bold tracking-tight">{stat.value}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{stat.label}</p>
+                </div>
+              ))}
+            </div>
+            {(pm.estimatedDuration || pm.confidence) && (
+              <div className="flex flex-wrap gap-4 border-t border-border/70 bg-muted/20 px-5 py-3 text-xs text-muted-foreground">
+                {pm.estimatedDuration && (
+                  <span>
+                    Duration <strong className="text-foreground">{pm.estimatedDuration}</strong>
+                  </span>
+                )}
+                <span>
+                  Confidence{" "}
+                  <strong className="text-foreground">
+                    {Math.round(pm.confidence * 100)}%
+                  </strong>
+                </span>
+                {pm.industry && (
+                  <span>
+                    Industry <strong className="text-foreground">{pm.industry}</strong>
+                  </span>
+                )}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <SwimlaneDiagram processMap={pm} />
+      </div>
+
       <div className="workspace-grid">
         <div className="space-y-5 fade-in">
-          <Card className="surface-card border-primary/15 overflow-hidden">
-            <CardContent className="p-0">
-              <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-border/70">
-                {[
-                  { label: "Steps", value: pm.steps.length, icon: GitBranch },
-                  { label: "Swim lanes", value: pm.lanes.length, icon: Layers },
-                  { label: "Decisions", value: pm.decisionPoints, icon: GitBranch },
-                  { label: "Systems", value: pm.systems.length, icon: Building2 },
-                ].map((stat) => (
-                  <div key={stat.label} className="px-5 py-5">
-                    <p className="text-2xl font-bold tracking-tight">{stat.value}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">{stat.label}</p>
-                  </div>
-                ))}
-              </div>
-              {(pm.estimatedDuration || pm.confidence) && (
-                <div className="flex flex-wrap gap-4 border-t border-border/70 bg-muted/20 px-5 py-3 text-xs text-muted-foreground">
-                  {pm.estimatedDuration && (
-                    <span>
-                      Duration <strong className="text-foreground">{pm.estimatedDuration}</strong>
-                    </span>
-                  )}
-                  <span>
-                    Confidence{" "}
-                    <strong className="text-foreground">
-                      {Math.round(pm.confidence * 100)}%
-                    </strong>
-                  </span>
-                  {pm.industry && (
-                    <span>
-                      Industry <strong className="text-foreground">{pm.industry}</strong>
-                    </span>
-                  )}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
           {project.prompt && (
             <ExpandableCard
               title="Source brief"
@@ -141,7 +146,7 @@ export function ProcessPage() {
           )}
 
           <div>
-            <h2 className="mb-3 text-sm font-semibold">Swim lanes</h2>
+            <h2 className="mb-3 text-sm font-semibold">Lane details</h2>
             <div className="space-y-2.5">
               {pm.lanes.map((lane) => {
                 const laneSteps = pm.steps.filter((s) => s.lane === lane.id);
