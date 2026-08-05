@@ -7,12 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { consumeAgent } from "@/lib/agents/runtime";
 import type { ExampleId, ProcessMap } from "@/lib/domain/process-map";
-import { EXAMPLE_CARDS } from "@/lib/seed";
+import { EXAMPLE_CARDS, LIVE_DEMO_URLS } from "@/lib/seed";
 import { createProject, useForgeStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import {
   ArrowRight,
   Building2,
+  ExternalLink,
   GitBranch,
   Globe,
   Layers,
@@ -115,6 +116,7 @@ export function IntakePage() {
   };
 
   const pm = processMap || project?.processMap;
+  const liveUrl = pm?.exampleId ? LIVE_DEMO_URLS[pm.exampleId] : undefined;
 
   return (
     <div className="page-shell py-8 lg:py-10">
@@ -186,25 +188,43 @@ export function IntakePage() {
               {EXAMPLE_CARDS.map((card) => {
                 const Icon = ICONS[card.id] || Building2;
                 return (
-                  <button
+                  <div
                     key={card.id}
-                    onClick={() => handleExample(card.id)}
-                    disabled={isRunning}
-                    className="surface-card group flex flex-col items-start gap-4 p-5 text-left transition-all hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-[0_12px_32px_rgba(43,109,246,0.1)] disabled:opacity-50"
+                    className="surface-card group flex flex-col overflow-hidden transition-all hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-[0_12px_32px_rgba(43,109,246,0.1)]"
                   >
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/8 transition-colors group-hover:bg-primary/12">
-                      <Icon className="h-5 w-5 text-primary" />
-                    </div>
-                    <div>
-                      <p className="font-semibold">{card.label}</p>
-                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                        {card.description}
-                      </p>
-                      <p className="mt-3 text-[11px] font-medium uppercase tracking-wide text-primary/70">
-                        {card.industry}
-                      </p>
-                    </div>
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => handleExample(card.id)}
+                      disabled={isRunning}
+                      className="flex flex-1 flex-col items-start gap-4 p-5 text-left disabled:opacity-50"
+                    >
+                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/8 transition-colors group-hover:bg-primary/12">
+                        <Icon className="h-5 w-5 text-primary" />
+                      </div>
+                      <div>
+                        <p className="font-semibold">{card.label}</p>
+                        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                          {card.description}
+                        </p>
+                        <p className="mt-3 text-[11px] font-medium uppercase tracking-wide text-primary/70">
+                          {card.industry}
+                        </p>
+                      </div>
+                      <span className="mt-auto inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
+                        Start in Forge
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </span>
+                    </button>
+                    <a
+                      href={card.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center gap-2 border-t border-border/70 bg-muted/30 px-4 py-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-primary/5 hover:text-primary"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" />
+                      Open live demo
+                    </a>
+                  </div>
                 );
               })}
             </div>
@@ -217,16 +237,26 @@ export function IntakePage() {
             title={pm.title}
             description={`${pm.subtitle || "Structured process model"} · Ask the Process Analyst to refine anything before generating the BRD.`}
             actions={
-              <Button
-                variant="gradient"
-                onClick={() => {
-                  setStage("brd");
-                  router.push("/brd");
-                }}
-              >
-                Generate BRD
-                <ArrowRight className="h-4 w-4" />
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                {liveUrl && (
+                  <Button variant="outline" asChild className="rounded-full">
+                    <a href={liveUrl} target="_blank" rel="noopener noreferrer">
+                      <ExternalLink className="h-4 w-4" />
+                      Open live demo
+                    </a>
+                  </Button>
+                )}
+                <Button
+                  variant="gradient"
+                  onClick={() => {
+                    setStage("brd");
+                    router.push("/brd");
+                  }}
+                >
+                  Generate BRD
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              </div>
             }
           />
 

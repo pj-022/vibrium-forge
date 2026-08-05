@@ -13,8 +13,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { consumeAgent } from "@/lib/agents/runtime";
 import type { AppPage } from "@/lib/domain/appspec";
+import { LIVE_DEMO_URLS } from "@/lib/seed";
 import { useForgeStore } from "@/lib/store";
-import { CheckCircle2, Code2, Layout, Monitor } from "lucide-react";
+import { CheckCircle2, Code2, ExternalLink, Layout, Monitor } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -35,6 +36,8 @@ export function PreviewPage() {
   const [showCode, setShowCode] = useState(false);
 
   const appSpec = project?.appSpec;
+  const exampleId = project?.processMap?.exampleId;
+  const liveUrl = exampleId ? LIVE_DEMO_URLS[exampleId] : undefined;
 
   const generateApp = useCallback(async () => {
     if (!project?.blueprint || !project.brd) return;
@@ -106,17 +109,27 @@ export function PreviewPage() {
             : "Building your application from the automation blueprint…"
         }
         actions={
-          appSpec ? (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShowCode(!showCode)}
-              className="rounded-full"
-            >
-              <Code2 className="h-3.5 w-3.5" />
-              {showCode ? "Hide code" : "View code"}
-            </Button>
-          ) : undefined
+          <>
+            {liveUrl && (
+              <Button variant="gradient" size="sm" asChild className="rounded-full">
+                <a href={liveUrl} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  Open live app
+                </a>
+              </Button>
+            )}
+            {appSpec && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowCode(!showCode)}
+                className="rounded-full"
+              >
+                <Code2 className="h-3.5 w-3.5" />
+                {showCode ? "Hide code" : "View code"}
+              </Button>
+            )}
+          </>
         }
       />
 
@@ -236,16 +249,27 @@ export function PreviewPage() {
           </Tabs>
 
           {appSpec && (
-            <div className="flex items-start gap-3 rounded-2xl border border-success/20 bg-success/[0.06] px-4 py-4">
-              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-success" />
-              <div>
-                <p className="text-sm font-semibold text-success">Application ready</p>
-                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                  {appSpec.pages.length} pages with {totalBlocks} interactive components and
-                  seeded demo data. Ask the UI Generator to add pages, widgets, or change
-                  anything.
-                </p>
+            <div className="flex flex-col gap-3 rounded-2xl border border-success/20 bg-success/[0.06] px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-success" />
+                <div>
+                  <p className="text-sm font-semibold text-success">Application ready</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                    {appSpec.pages.length} pages with {totalBlocks} interactive components
+                    {liveUrl
+                      ? " — open the full production demo in a new tab."
+                      : " and seeded demo data."}
+                  </p>
+                </div>
               </div>
+              {liveUrl && (
+                <Button variant="gradient" size="sm" asChild className="shrink-0 rounded-full">
+                  <a href={liveUrl} target="_blank" rel="noopener noreferrer">
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    Open live demo
+                  </a>
+                </Button>
+              )}
             </div>
           )}
         </div>

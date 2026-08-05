@@ -13,11 +13,19 @@ export interface SeedPackage {
   description: string;
   industry: string;
   imageHint: string;
+  liveUrl?: string;
   processMap: ProcessMap;
   brd: BRDDocument;
   blueprint: BlueprintDocument;
   appSpec: AppSpec;
 }
+
+/** Production demo URLs for the three flagship examples. */
+export const LIVE_DEMO_URLS: Record<ExampleId, string> = {
+  hiring: "https://staging.vibrium.ai/verified/hr-shared-services/",
+  "pinelabs-leadgen": "https://d1bk8pwnqly321.cloudfront.net/",
+  "export-sourcing": "https://exportautomation.vercel.app/",
+};
 
 const PACKAGES: Record<ExampleId, SeedPackage> = {
   hiring: hiringSeed,
@@ -31,6 +39,7 @@ export const EXAMPLE_CARDS = Object.values(PACKAGES).map((p) => ({
   description: p.description,
   industry: p.industry,
   imageHint: p.imageHint,
+  liveUrl: p.liveUrl ?? LIVE_DEMO_URLS[p.id],
 }));
 
 export function getSeedPackage(id: ExampleId): SeedPackage {

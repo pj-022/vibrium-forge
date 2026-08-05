@@ -13,6 +13,7 @@ import type {
   IntegrationSpec,
   ScreenSpec,
 } from "@/lib/domain/blueprint";
+import { LIVE_DEMO_URLS } from "@/lib/seed";
 import { useForgeStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import {
@@ -28,6 +29,7 @@ import {
   ArrowRight,
   Bot,
   Database,
+  ExternalLink,
   Layout,
   Monitor,
   Shield,
@@ -225,6 +227,9 @@ export function BlueprintWorkspace() {
   } = useForgeStore();
 
   const blueprint = project?.blueprint;
+  const liveUrl = project?.processMap?.exampleId
+    ? LIVE_DEMO_URLS[project.processMap.exampleId]
+    : undefined;
 
   const generateBlueprint = useCallback(async () => {
     if (!project?.brd || !project.processMap) return;
@@ -322,19 +327,29 @@ export function BlueprintWorkspace() {
             : "Designing agents, workflow graph, and screen architecture…"
         }
         actions={
-          blueprint ? (
-            <Button
-              variant="gradient"
-              size="sm"
-              onClick={() => {
-                setStage("preview");
-                router.push("/preview");
-              }}
-            >
-              Generate Live App
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Button>
-          ) : undefined
+          <div className="flex flex-wrap gap-2">
+            {liveUrl && (
+              <Button variant="outline" size="sm" asChild className="rounded-full">
+                <a href={liveUrl} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  Open live demo
+                </a>
+              </Button>
+            )}
+            {blueprint && (
+              <Button
+                variant="gradient"
+                size="sm"
+                onClick={() => {
+                  setStage("preview");
+                  router.push("/preview");
+                }}
+              >
+                Generate Live App
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Button>
+            )}
+          </div>
         }
       />
 
