@@ -1,11 +1,11 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { AgentConsole } from "@/components/agents/agent-console";
+import { AgentChatPanel } from "@/components/agents/agent-chat-panel";
 import { consumeAgent } from "@/lib/agents/runtime";
-import type { AutonomyLevel, DigitalWorker } from "@/lib/domain/blueprint";
+import type { AutonomyLevel, DigitalWorker, IntegrationSpec, ScreenSpec } from "@/lib/domain/blueprint";
 import { useForgeStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import {
@@ -17,10 +17,19 @@ import {
   type Edge,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { ArrowRight, Bot, Shield, Zap } from "lucide-react";
+import {
+  ArrowRight,
+  Bot,
+  Database,
+  Layout,
+  Monitor,
+  Shield,
+  Zap,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo } from "react";
 import { toast } from "sonner";
+import { ExpandableCard, DetailRow, TagList } from "@/components/shared/expandable-card";
 
 const AUTONOMY_LABELS: Record<AutonomyLevel, { label: string; color: string }> = {
   auto: { label: "Fully Autonomous", color: "bg-success/10 text-success" },
@@ -38,47 +47,158 @@ const NODE_COLORS: Record<string, string> = {
   end: "#64748B",
 };
 
-function AgentCard({ agent }: { agent: DigitalWorker }) {
-  const autonomy = AUTONOMY_LABELS[agent.autonomy];
+function enrichAgent(agent: DigitalWorker): DigitalWorker {
+  return {
+    ...agent,
+    channels: agent.channels ?? ["Email", "System API"],
+    runCount: agent.runCount ?? Math.floor(Math.random() * 500) + 50,
+    avgLatency: agent.avgLatency ?? `${(Math.random() * 3 + 0.5).toFixed(1)}s`,
+    connectedAgents: agent.connectedAgents ?? agent.handoffTo ? [agent.handoffTo!] : [],
+    sampleOutput: agent.sampleOutput ?? `Processed successfully — ${agent.role.toLowerCase()} completed with full audit trail logged.`,
+  };
+}
+
+function enrichScreen(screen: ScreenSpec): ScreenSpec {
+  return {
+    ...screen,
+    layout: screen.layout ?? "Responsive grid — sidebar nav + main content area",
+    userActions: screen.userActions ?? [
+      "Filter and search records",
+      "Click row for detail panel",
+      "Export to CSV",
+      "Trigger agent action via chat",
+    ],
+    dataShown: screen.dataShown ?? screen.blocks.map((b) => `${b} data from Vibrium backend`),
+    connectedAgents: screen.connectedAgents ?? ["All active digital workers"],
+    blockDetails: screen.blockDetails ?? screen.blocks.map((b) => ({
+      type: b,
+      label: b.replace(/([A-Z])/g, " $1").trim(),
+      description: `Renders live ${b} component with seeded demo data and fake API latency`,
+      dataSource: "Vibrium API / seeded dataset",
+    })),
+  };
+}
+
+function enrichIntegration(int: IntegrationSpec): IntegrationSpec {
+  return {
+    ...int,
+    authMethod: int.authMethod ?? "Bearer JWT (service account)",
+    endpoints: int.endpoints ?? [`POST /v1/${int.name.toLowerCase().replace(/\s+/g, "-")}`, `GET /v1/${int.name.toLowerCase().replace(/\s+/g, "-")}/status`],
+    dataFlow: int.dataFlow ?? `${int.direction === "inbound" ? "Receives" : int.direction === "outbound" ? "Sends" : "Syncs"} data — ${int.purpose}`,
+  };
+}
+
+function AgentDetailCard({ agent }: { agent: DigitalWorker }) {
+  const a = enrichAgent(agent);
+  const autonomy = AUTONOMY_LABELS[a.autonomy];
+
   return (
-    <div className="rounded-xl border border-border bg-card p-4 fade-in">
-      <div className="flex items-start gap-3">
+    <ExpandableCard
+      title={a.name}
+      subtitle={a.role}
+      badge={autonomy.label}
+      icon={
         <div
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
-          style={{ backgroundColor: `${agent.color || "#2B6DF6"}15` }}
+          className="flex h-10 w-10 items-center justify-center rounded-lg"
+          style={{ backgroundColor: `${a.color || "#2B6DF6"}15` }}
         >
-          <Bot className="h-5 w-5" style={{ color: agent.color || "#2B6DF6" }} />
+          <Bot className="h-5 w-5" style={{ color: a.color || "#2B6DF6" }} />
         </div>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2">
-            <p className="font-medium text-sm">{agent.name}</p>
-            <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-medium", autonomy.color)}>
-              {autonomy.label}
-            </span>
-          </div>
-          <p className="text-xs text-muted-foreground mt-0.5">{agent.role}</p>
-          <p className="text-xs mt-2 leading-relaxed">{agent.description}</p>
-          <div className="mt-2 flex flex-wrap gap-1">
-            {agent.tools.map((t) => (
-              <span key={t} className="rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">{t}</span>
-            ))}
-          </div>
-        </div>
+      }
+    >
+      <p className="text-xs leading-relaxed text-muted-foreground mb-3">{a.description}</p>
+      <DetailRow label="Autonomy" value={<span className={cn("rounded-full px-2 py-0.5 text-[10px] font-medium", autonomy.color)}>{autonomy.label}</span>} />
+      <DetailRow label="Model" value={a.model} />
+      <DetailRow label="Avg latency" value={a.avgLatency} />
+      <DetailRow label="Total runs" value={a.runCount?.toLocaleString()} />
+      <DetailRow label="Triggers" value={<TagList items={a.triggers} color="primary" />} />
+      <DetailRow label="Tools" value={<TagList items={a.tools} />} />
+      <DetailRow label="Channels" value={<TagList items={a.channels || []} color="success" />} />
+      {a.handoffTo && <DetailRow label="Hands off to" value={a.handoffTo} />}
+      {a.connectedAgents && a.connectedAgents.length > 0 && (
+        <DetailRow label="Connected" value={<TagList items={a.connectedAgents} color="primary" />} />
+      )}
+      <div className="mt-3 rounded-lg bg-muted/40 p-3">
+        <p className="text-[10px] font-medium text-muted-foreground mb-1">Sample output</p>
+        <p className="text-xs italic">{a.sampleOutput}</p>
       </div>
-    </div>
+    </ExpandableCard>
+  );
+}
+
+function ScreenDetailCard({ screen }: { screen: ScreenSpec }) {
+  const s = enrichScreen(screen);
+
+  return (
+    <ExpandableCard
+      title={s.name}
+      subtitle={s.route}
+      badge={s.persona || "All users"}
+      icon={
+        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+          <Monitor className="h-5 w-5 text-primary" />
+        </div>
+      }
+    >
+      <p className="text-xs leading-relaxed text-muted-foreground mb-3">{s.description}</p>
+      <DetailRow label="Layout" value={s.layout} />
+      <DetailRow label="Persona" value={s.persona || "All authenticated users"} />
+      <DetailRow label="User actions" value={<TagList items={s.userActions || []} color="primary" />} />
+      <DetailRow label="Data shown" value={<TagList items={s.dataShown || []} />} />
+      <DetailRow label="Agents" value={<TagList items={s.connectedAgents || []} color="success" />} />
+      <div className="mt-3 space-y-2">
+        <p className="text-[10px] font-medium text-muted-foreground">UI blocks</p>
+        {s.blockDetails?.map((block) => (
+          <div key={block.type} className="rounded-lg border border-border p-2.5">
+            <div className="flex items-center gap-2 mb-1">
+              <Layout className="h-3 w-3 text-primary" />
+              <span className="text-xs font-medium">{block.label}</span>
+              <span className="text-[10px] text-muted-foreground font-mono">({block.type})</span>
+            </div>
+            <p className="text-[11px] text-muted-foreground">{block.description}</p>
+            {block.dataSource && (
+              <p className="text-[10px] text-primary/70 mt-1">Source: {block.dataSource}</p>
+            )}
+          </div>
+        ))}
+      </div>
+    </ExpandableCard>
+  );
+}
+
+function IntegrationDetailCard({ integration }: { integration: IntegrationSpec }) {
+  const int = enrichIntegration(integration);
+
+  return (
+    <ExpandableCard
+      title={int.name}
+      subtitle={`${int.type} · ${int.direction}`}
+      icon={<Zap className="h-5 w-5 text-accent-brand" />}
+    >
+      <p className="text-xs text-muted-foreground mb-3">{int.purpose}</p>
+      <DetailRow label="Auth" value={int.authMethod} />
+      <DetailRow label="Data flow" value={int.dataFlow} />
+      <DetailRow label="Endpoints" value={
+        <div className="space-y-1">
+          {int.endpoints?.map((ep) => (
+            <code key={ep} className="block text-[10px] font-mono bg-muted px-1.5 py-0.5 rounded">{ep}</code>
+          ))}
+        </div>
+      } />
+    </ExpandableCard>
   );
 }
 
 export function BlueprintWorkspace() {
   const router = useRouter();
+
   const {
     project,
-    agentLogs,
-    isRunning,
     updateBlueprint,
     addLog,
     clearLogs,
     setRunning,
+    isRunning,
     setStage,
     pushVersion,
   } = useForgeStore();
@@ -166,13 +286,13 @@ export function BlueprintWorkspace() {
   }
 
   return (
-    <div className="mx-auto max-w-[1400px] px-4 py-6">
+    <div className="mx-auto max-w-[1500px] px-4 py-6">
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h1 className="font-display text-2xl font-bold">{blueprint?.title || "Generating Blueprint…"}</h1>
           <p className="text-sm text-muted-foreground">
             {blueprint
-              ? `${blueprint.agents.length} digital workers · ${blueprint.screens.length} screens · ${blueprint.hitlPoints.length} approval gates`
+              ? `${blueprint.agents.length} digital workers · ${blueprint.screens.length} screens · ${blueprint.integrations.length} integrations · ${blueprint.hitlPoints.length} approval gates`
               : "Designing your automation architecture…"}
           </p>
         </div>
@@ -183,30 +303,31 @@ export function BlueprintWorkspace() {
         )}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
+      <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
         <Tabs defaultValue="agents">
-          <TabsList>
-            <TabsTrigger value="agents">Digital Workers</TabsTrigger>
+          <TabsList className="flex-wrap h-auto gap-1">
+            <TabsTrigger value="agents">Digital Workers ({blueprint?.agents.length ?? "…"})</TabsTrigger>
             <TabsTrigger value="workflow">Workflow</TabsTrigger>
-            <TabsTrigger value="screens">Screens</TabsTrigger>
+            <TabsTrigger value="screens">Screens ({blueprint?.screens.length ?? "…"})</TabsTrigger>
             <TabsTrigger value="integrations">Integrations</TabsTrigger>
-            <TabsTrigger value="phasing">Phasing & ROI</TabsTrigger>
+            <TabsTrigger value="data">Data Model</TabsTrigger>
           </TabsList>
 
           <TabsContent value="agents">
+            <p className="text-xs text-muted-foreground mb-3">Click any agent to expand full specification</p>
             <div className="grid gap-3 sm:grid-cols-2">
-              {blueprint?.agents.map((a) => <AgentCard key={a.id} agent={a} />) || (
-                Array.from({ length: 4 }).map((_, i) => (
-                  <div key={i} className="h-32 rounded-xl bg-muted animate-pulse" />
-                ))
-              )}
+              {blueprint?.agents.map((a) => (
+                <AgentDetailCard key={a.id} agent={a} />
+              )) || Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="h-24 rounded-xl bg-muted animate-pulse" />
+              ))}
             </div>
           </TabsContent>
 
           <TabsContent value="workflow">
             <Card>
               <CardContent className="p-0">
-                <div className="h-[500px]">
+                <div className="h-[520px]">
                   {blueprint ? (
                     <ReactFlow nodes={flowNodes} edges={flowEdges} fitView proOptions={{ hideAttribution: true }}>
                       <Background />
@@ -221,91 +342,66 @@ export function BlueprintWorkspace() {
                 </div>
               </CardContent>
             </Card>
+            {blueprint && blueprint.hitlPoints.length > 0 && (
+              <div className="mt-4">
+                <h3 className="text-sm font-medium mb-3 flex items-center gap-2">
+                  <Shield className="h-4 w-4" /> Human-in-the-Loop Gates
+                </h3>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {blueprint.hitlPoints.map((h) => (
+                    <ExpandableCard key={h.id} title={h.stage} subtitle={`SLA: ${h.sla}`} badge={h.approver}>
+                      <DetailRow label="Action" value={h.action} />
+                      <DetailRow label="Approver" value={h.approver} />
+                      <DetailRow label="SLA" value={h.sla} />
+                    </ExpandableCard>
+                  ))}
+                </div>
+              </div>
+            )}
           </TabsContent>
 
           <TabsContent value="screens">
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {blueprint?.screens.map((screen) => (
-                <Card key={screen.id}>
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-sm">{screen.name}</CardTitle>
-                    <p className="text-xs text-muted-foreground font-mono">{screen.route}</p>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-xs text-muted-foreground mb-2">{screen.description}</p>
-                    <div className="flex flex-wrap gap-1">
-                      {screen.blocks.map((b) => (
-                        <span key={b} className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] text-primary">{b}</span>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
+            <p className="text-xs text-muted-foreground mb-3">Click any screen to see layout, blocks, and user actions</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {blueprint?.screens.map((s) => (
+                <ScreenDetailCard key={s.id} screen={s} />
               ))}
             </div>
           </TabsContent>
 
           <TabsContent value="integrations">
-            <div className="space-y-2">
+            <div className="grid gap-3 sm:grid-cols-2">
               {blueprint?.integrations.map((int) => (
-                <div key={int.id} className="flex items-center gap-3 rounded-lg border border-border p-3">
-                  <Zap className="h-4 w-4 text-accent-brand shrink-0" />
-                  <div>
-                    <p className="text-sm font-medium">{int.name}</p>
-                    <p className="text-xs text-muted-foreground">{int.type} · {int.direction} — {int.purpose}</p>
-                  </div>
-                </div>
+                <IntegrationDetailCard key={int.id} integration={int} />
               ))}
             </div>
-            {blueprint && blueprint.hitlPoints.length > 0 && (
-              <div className="mt-6">
-                <h3 className="text-sm font-medium mb-3 flex items-center gap-2">
-                  <Shield className="h-4 w-4" /> Human-in-the-Loop Gates
-                </h3>
-                {blueprint.hitlPoints.map((h) => (
-                  <div key={h.id} className="rounded-lg bg-muted/50 p-3 mb-2 text-xs">
-                    <p className="font-medium">{h.stage}</p>
-                    <p className="text-muted-foreground">{h.action} — {h.approver} · SLA: {h.sla}</p>
-                  </div>
-                ))}
-              </div>
-            )}
           </TabsContent>
 
-          <TabsContent value="phasing">
-            <div className="space-y-4">
-              {blueprint?.phases.map((phase, i) => (
-                <Card key={phase.id}>
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-sm">Phase {i + 1}: {phase.name}</CardTitle>
-                    <p className="text-xs text-muted-foreground">{phase.duration}</p>
-                  </CardHeader>
-                  <CardContent>
-                    <ul className="text-xs space-y-1 mb-2">
-                      {phase.deliverables.map((d) => (
-                        <li key={d} className="flex gap-2"><span className="text-primary">•</span>{d}</li>
-                      ))}
-                    </ul>
-                    <div className="flex flex-wrap gap-1">
-                      {phase.agents.map((a) => (
-                        <span key={a} className="rounded bg-muted px-1.5 py-0.5 text-[10px]">{a}</span>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
+          <TabsContent value="data">
+            <p className="text-xs text-muted-foreground mb-3">Core entities powering the application</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {blueprint?.dataModel.map((entity) => (
+                <ExpandableCard
+                  key={entity.id}
+                  title={entity.name}
+                  subtitle={entity.description}
+                  icon={<Database className="h-5 w-5 text-primary" />}
+                >
+                  <DetailRow label="Fields" value={
+                    <TagList items={entity.fields} color="primary" />
+                  } />
+                  <DetailRow label="Description" value={entity.description} />
+                </ExpandableCard>
               ))}
-              {blueprint?.roiSummary && (
-                <Card className="border-primary/20 bg-primary/5">
-                  <CardContent className="pt-5">
-                    <p className="text-sm font-medium mb-1">ROI Summary</p>
-                    <p className="text-sm text-muted-foreground">{blueprint.roiSummary}</p>
-                  </CardContent>
-                </Card>
-              )}
             </div>
           </TabsContent>
         </Tabs>
 
-        <AgentConsole logs={agentLogs} isRunning={isRunning} title="Automation Designer Agent" className="sticky top-20" />
+        <AgentChatPanel
+          stage="blueprint"
+          className="sticky top-20 h-[calc(100vh-6rem)]"
+          context={{}}
+        />
       </div>
     </div>
   );

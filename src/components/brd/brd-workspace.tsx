@@ -2,23 +2,20 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { AgentConsole } from "@/components/agents/agent-console";
+import { AgentChatPanel } from "@/components/agents/agent-chat-panel";
 import { consumeAgent } from "@/lib/agents/runtime";
 import type { BRDSection } from "@/lib/domain/brd";
 import { useForgeStore } from "@/lib/store";
-import { cn } from "@/lib/utils";
 import {
   ArrowRight,
   Download,
   History,
-  MessageSquare,
-  Pencil,
-  RefreshCw,
   Sparkles,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { ExpandableCard, DetailRow, TagList } from "@/components/shared/expandable-card";
 
 function exportMarkdown(sections: BRDSection[], title: string) {
   const md = sections
@@ -37,7 +34,6 @@ export function BRDWorkspace() {
   const router = useRouter();
   const {
     project,
-    agentLogs,
     isRunning,
     versions,
     updateBRD,
@@ -49,9 +45,7 @@ export function BRDWorkspace() {
   } = useForgeStore();
 
   const [activeSection, setActiveSection] = useState<string>("");
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [editText, setEditText] = useState("");
-  const [chatInput, setChatInput] = useState("");
+  const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set());
   const [showVersions, setShowVersions] = useState(false);
 
   const brd = project?.brd;
@@ -92,6 +86,7 @@ export function BRDWorkspace() {
   useEffect(() => {
     if (brd?.sections.length && !activeSection) {
       setActiveSection(brd.sections[0].id);
+      setExpandedSections(new Set([brd.sections[0].id]));
     }
   }, [brd, activeSection]);
 
@@ -106,35 +101,13 @@ export function BRDWorkspace() {
 
   const currentSection = brd?.sections.find((s) => s.id === activeSection);
 
-  const saveEdit = () => {
-    if (!brd || !editingId) return;
-    const updated = {
-      ...brd,
-      sections: brd.sections.map((s) =>
-        s.id === editingId ? { ...s, content: editText, lastUpdated: new Date().toISOString() } : s,
-      ),
-      updatedAt: new Date().toISOString(),
-      version: brd.version + 1,
-    };
-    updateBRD(updated);
-    setEditingId(null);
-    toast.success("Section updated");
-  };
-
-  const handleChat = () => {
-    if (!chatInput.trim()) return;
-    addLog({ agent: "BRD Architect", message: `Instruction received: "${chatInput}"`, level: "info" });
-    toast.info("Regenerating section with your instruction…");
-    setChatInput("");
-  };
-
   return (
-    <div className="mx-auto max-w-[1400px] px-4 py-6">
+    <div className="mx-auto max-w-[1500px] px-4 py-6">
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h1 className="font-display text-2xl font-bold">{brd?.title || "Generating BRD…"}</h1>
           <p className="text-sm text-muted-foreground">
-            {brd ? `Version ${brd.version} · ${brd.sections.length} sections` : "AI agents are drafting your business requirements…"}
+            {brd ? `Version ${brd.version} · ${brd.sections.length} sections · Edit via agent chat` : "AI agents are drafting your business requirements…"}
           </p>
         </div>
         <div className="flex gap-2">
@@ -154,88 +127,50 @@ export function BRDWorkspace() {
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[220px_1fr_280px]">
-        <nav className="space-y-1">
+      <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+        <div className="min-w-0 space-y-3">
+          <p className="text-xs text-muted-foreground">Click any section to expand — or ask the BRD Architect to change it</p>
+
           {brd?.sections.map((section) => (
-            <button
+            <ExpandableCard
               key={section.id}
+              title={section.title}
+              subtitle={`${Math.round(section.confidence * 100)}% confidence · Updated ${new Date(section.lastUpdated).toLocaleDateString()}`}
+              badge={section.type.replace(/_/g, " ")}
+              defaultOpen={expandedSections.has(section.id) || section.id === activeSection}
               onClick={() => setActiveSection(section.id)}
-              className={cn(
-                "w-full rounded-lg px-3 py-2 text-left text-sm transition-colors",
-                activeSection === section.id
-                  ? "bg-primary/10 text-primary font-medium"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
-              )}
             >
-              {section.title}
-              <span className="block text-[10px] opacity-60">{Math.round(section.confidence * 100)}% confidence</span>
-            </button>
+              <p className="text-sm leading-relaxed whitespace-pre-wrap mb-3">{section.content}</p>
+              {section.bullets && section.bullets.length > 0 && (
+                <ul className="space-y-2 mb-3">
+                  {section.bullets.map((b, i) => (
+                    <li key={i} className="flex gap-2 text-sm">
+                      <Sparkles className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
+                      {b}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {section.citations.length > 0 && (
+                <div className="rounded-lg bg-muted/40 p-3 mt-2">
+                  <p className="text-[10px] font-medium text-muted-foreground mb-2">Process map citations</p>
+                  {section.citations.map((c, i) => (
+                    <DetailRow
+                      key={i}
+                      label={c.stepLabel}
+                      value={c.relevance}
+                    />
+                  ))}
+                </div>
+              )}
+              <DetailRow label="Section type" value={section.type.replace(/_/g, " ")} />
+              <DetailRow label="Confidence" value={`${Math.round(section.confidence * 100)}%`} />
+            </ExpandableCard>
           )) || (
             <div className="space-y-2">
               {[1, 2, 3, 4, 5].map((i) => (
-                <div key={i} className="h-10 rounded-lg bg-muted animate-pulse" />
+                <div key={i} className="h-16 rounded-xl bg-muted animate-pulse" />
               ))}
-            </div>
-          )}
-        </nav>
-
-        <div className="min-w-0">
-          {currentSection ? (
-            <Card className="fade-in">
-              <CardHeader className="flex-row items-start justify-between">
-                <CardTitle>{currentSection.title}</CardTitle>
-                <div className="flex gap-1">
-                  <Button variant="ghost" size="icon" onClick={() => { setEditingId(currentSection.id); setEditText(currentSection.content); }}>
-                    <Pencil className="h-3.5 w-3.5" />
-                  </Button>
-                  <Button variant="ghost" size="icon" onClick={() => toast.info("Regenerating section…")}>
-                    <RefreshCw className="h-3.5 w-3.5" />
-                  </Button>
-                </div>
-              </CardHeader>
-              <CardContent>
-                {editingId === currentSection.id ? (
-                  <div className="space-y-3">
-                    <textarea
-                      className="w-full min-h-[200px] rounded-lg border border-border p-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                      value={editText}
-                      onChange={(e) => setEditText(e.target.value)}
-                    />
-                    <div className="flex gap-2">
-                      <Button size="sm" onClick={saveEdit}>Save</Button>
-                      <Button size="sm" variant="ghost" onClick={() => setEditingId(null)}>Cancel</Button>
-                    </div>
-                  </div>
-                ) : (
-                  <>
-                    <p className="text-sm leading-relaxed whitespace-pre-wrap">{currentSection.content}</p>
-                    {currentSection.bullets && (
-                      <ul className="mt-4 space-y-1.5">
-                        {currentSection.bullets.map((b, i) => (
-                          <li key={i} className="flex gap-2 text-sm">
-                            <Sparkles className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
-                            {b}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </>
-                )}
-                {currentSection.citations.length > 0 && (
-                  <div className="mt-6 rounded-lg bg-muted/50 p-3">
-                    <p className="text-xs font-medium text-muted-foreground mb-2">Source citations</p>
-                    {currentSection.citations.map((c, i) => (
-                      <p key={i} className="text-xs text-muted-foreground">
-                        <span className="font-medium text-foreground">{c.stepLabel}</span> — {c.relevance}
-                      </p>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="flex items-center justify-center h-64 text-muted-foreground text-sm">
-              {isRunning ? "Generating BRD sections…" : "Select a section"}
             </div>
           )}
 
@@ -253,25 +188,11 @@ export function BRDWorkspace() {
           )}
         </div>
 
-        <div className="space-y-4">
-          <AgentConsole logs={agentLogs} isRunning={isRunning} title="BRD Architect Agent" />
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm flex items-center gap-2">
-                <MessageSquare className="h-4 w-4" /> Agent Chat
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <textarea
-                className="w-full rounded-lg border border-border p-2 text-xs min-h-[80px] focus:outline-none focus:ring-2 focus:ring-primary"
-                placeholder="Ask to regenerate a section, add requirements, change tone…"
-                value={chatInput}
-                onChange={(e) => setChatInput(e.target.value)}
-              />
-              <Button size="sm" className="mt-2 w-full" onClick={handleChat}>Send instruction</Button>
-            </CardContent>
-          </Card>
-        </div>
+        <AgentChatPanel
+          stage="brd"
+          className="sticky top-20 h-[calc(100vh-6rem)]"
+          context={{ sectionTitle: currentSection?.title }}
+        />
       </div>
     </div>
   );

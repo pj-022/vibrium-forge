@@ -16,6 +16,12 @@ export interface DigitalWorker {
   tools: string[];
   model: string;
   color?: string;
+  channels?: string[];
+  sampleOutput?: string;
+  connectedAgents?: string[];
+  runCount?: number;
+  avgLatency?: string;
+  handoffTo?: string;
 }
 
 export interface WorkflowNode {
@@ -33,6 +39,13 @@ export interface WorkflowEdge {
   label?: string;
 }
 
+export interface ScreenBlockDetail {
+  type: string;
+  label: string;
+  description: string;
+  dataSource?: string;
+}
+
 export interface ScreenSpec {
   id: string;
   name: string;
@@ -40,6 +53,11 @@ export interface ScreenSpec {
   description: string;
   blocks: string[];
   persona?: string;
+  layout?: string;
+  userActions?: string[];
+  dataShown?: string[];
+  connectedAgents?: string[];
+  blockDetails?: ScreenBlockDetail[];
 }
 
 export interface IntegrationSpec {
@@ -48,6 +66,9 @@ export interface IntegrationSpec {
   type: string;
   direction: "inbound" | "outbound" | "bidirectional";
   purpose: string;
+  authMethod?: string;
+  endpoints?: string[];
+  dataFlow?: string;
 }
 
 export interface DataEntity {

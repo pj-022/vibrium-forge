@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { AgentConsole } from "@/components/agents/agent-console";
+import { AgentChatPanel } from "@/components/agents/agent-chat-panel";
 import {
   AppPageRenderer,
   BrowserChrome,
@@ -12,16 +12,16 @@ import {
 import { consumeAgent } from "@/lib/agents/runtime";
 import type { AppPage } from "@/lib/domain/appspec";
 import { useForgeStore } from "@/lib/store";
-import { Code2, ExternalLink } from "lucide-react";
+import { Code2, ExternalLink, Layout, Monitor } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { ExpandableCard, DetailRow, TagList } from "@/components/shared/expandable-card";
 
 export function PreviewPage() {
   const router = useRouter();
   const {
     project,
-    agentLogs,
     isRunning,
     updateAppSpec,
     addLog,
@@ -88,9 +88,10 @@ export function PreviewPage() {
   }
 
   const codePreview = appSpec ? generateCodePreview(appSpec) : "";
+  const totalBlocks = appSpec?.pages.reduce((n, p) => n + p.blocks.length, 0) ?? 0;
 
   return (
-    <div className="mx-auto max-w-[1400px] px-4 py-6">
+    <div className="mx-auto max-w-[1500px] px-4 py-6">
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h1 className="font-display text-2xl font-bold">
@@ -98,7 +99,7 @@ export function PreviewPage() {
           </h1>
           <p className="text-sm text-muted-foreground">
             {appSpec
-              ? `${appSpec.pages.length} pages · ${appSpec.pages.reduce((n, p) => n + p.blocks.length, 0)} components · Live preview`
+              ? `${appSpec.pages.length} pages · ${totalBlocks} components · Tell the UI Generator what to change`
               : "Building your application from the automation blueprint…"}
           </p>
         </div>
@@ -112,62 +113,120 @@ export function PreviewPage() {
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_280px]">
-        <Tabs defaultValue="preview">
-          <TabsList>
-            <TabsTrigger value="preview">Live Preview</TabsTrigger>
-            {showCode && <TabsTrigger value="code">Generated Code</TabsTrigger>}
-          </TabsList>
-
-          <TabsContent value="preview">
-            {appSpec && activePage ? (
-              <BrowserChrome spec={appSpec} activePage={activePage} onPageChange={setActivePage}>
-                <AppPageRenderer page={activePage} />
-              </BrowserChrome>
-            ) : (
-              <Card>
-                <CardContent className="flex items-center justify-center h-64 text-muted-foreground text-sm">
-                  Generating application preview…
-                </CardContent>
-              </Card>
-            )}
-          </TabsContent>
-
-          {showCode && (
-            <TabsContent value="code">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-sm flex items-center gap-2">
-                    <Code2 className="h-4 w-4" /> Exportable TSX
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <pre className="rounded-lg bg-muted/50 p-4 text-xs overflow-auto max-h-[500px] font-mono leading-relaxed">
-                    {codePreview}
-                  </pre>
-                </CardContent>
-              </Card>
-            </TabsContent>
-          )}
-        </Tabs>
-
+      <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
         <div className="space-y-4">
-          <AgentConsole logs={agentLogs} isRunning={isRunning} title="UI Generator Agent" />
+          <Tabs defaultValue="preview">
+            <TabsList>
+              <TabsTrigger value="preview">Live Preview</TabsTrigger>
+              <TabsTrigger value="pages">Page Specs ({appSpec?.pages.length ?? 0})</TabsTrigger>
+              {showCode && <TabsTrigger value="code">Generated Code</TabsTrigger>}
+            </TabsList>
+
+            <TabsContent value="preview">
+              {appSpec && activePage ? (
+                <BrowserChrome spec={appSpec} activePage={activePage} onPageChange={setActivePage}>
+                  <AppPageRenderer page={activePage} />
+                </BrowserChrome>
+              ) : (
+                <Card>
+                  <CardContent className="flex items-center justify-center h-64 text-muted-foreground text-sm">
+                    Generating application preview…
+                  </CardContent>
+                </Card>
+              )}
+            </TabsContent>
+
+            <TabsContent value="pages">
+              <p className="text-xs text-muted-foreground mb-3">Click any page to see its components and data</p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {appSpec?.pages.map((page) => (
+                  <ExpandableCard
+                    key={page.id}
+                    title={page.name}
+                    subtitle={page.route}
+                    badge={`${page.blocks.length} blocks`}
+                    icon={
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+                        <Monitor className="h-4 w-4 text-primary" />
+                      </div>
+                    }
+                    onClick={() => setActivePage(page)}
+                  >
+                    <div className="space-y-2">
+                      {page.blocks.map((block) => (
+                        <div key={block.id} className="rounded-lg border border-border p-2.5">
+                          <div className="flex items-center gap-2 mb-1">
+                            <Layout className="h-3 w-3 text-primary" />
+                            <span className="text-xs font-medium">{block.title || block.type}</span>
+                            <span className="text-[10px] font-mono text-muted-foreground">({block.type})</span>
+                          </div>
+                          <DetailRow
+                            label="Config keys"
+                            value={
+                              <TagList
+                                items={Object.keys(block.config).slice(0, 6)}
+                                color="muted"
+                              />
+                            }
+                          />
+                        </div>
+                      ))}
+                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="mt-3 w-full"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActivePage(page);
+                      }}
+                    >
+                      Preview this page
+                    </Button>
+                  </ExpandableCard>
+                ))}
+              </div>
+            </TabsContent>
+
+            {showCode && (
+              <TabsContent value="code">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-sm flex items-center gap-2">
+                      <Code2 className="h-4 w-4" /> Exportable TSX
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <pre className="rounded-lg bg-muted/50 p-4 text-xs overflow-auto max-h-[500px] font-mono leading-relaxed">
+                      {codePreview}
+                    </pre>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+            )}
+          </Tabs>
+
           {appSpec && (
             <Card className="border-success/20 bg-success/5">
-              <CardContent className="pt-5">
-                <p className="text-sm font-medium text-success flex items-center gap-2">
-                  <ExternalLink className="h-4 w-4" />
-                  Application Ready
-                </p>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Your AI-enabled application is live with {appSpec.pages.length} pages,
-                  digital workers, and seeded demo data.
-                </p>
+              <CardContent className="pt-5 flex items-center gap-3">
+                <ExternalLink className="h-5 w-5 text-success shrink-0" />
+                <div>
+                  <p className="text-sm font-medium text-success">Application Ready</p>
+                  <p className="text-xs text-muted-foreground">
+                    {appSpec.pages.length} pages with {totalBlocks} interactive components and seeded demo data.
+                    Ask the UI Generator to add pages, widgets, or change anything.
+                  </p>
+                </div>
               </CardContent>
             </Card>
           )}
         </div>
+
+        <AgentChatPanel
+          stage="preview"
+          className="sticky top-20 h-[calc(100vh-6rem)]"
+          context={{ screenName: activePage?.name }}
+        />
       </div>
     </div>
   );
