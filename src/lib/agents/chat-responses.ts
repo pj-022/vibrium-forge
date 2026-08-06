@@ -69,7 +69,7 @@ export function getAgentResponse(
     if (lower.includes("approval") || lower.includes("human")) {
       return "I'll add **human-in-the-loop gates** before any customer-facing send and before high-stakes decisions (offers, overtime, CRM push).\n\nReady when you are — Generate Process Flow or keep refining the brief.";
     }
-    return "Describe your process in as much detail as you can — actors, systems, decisions, and what success looks like. I'll turn it into swim lanes, steps, and decision gates.\n\nOr pick a flagship example below to load a ready-made brief.";
+    return "Describe the process you want to transform with Agentic AI — actors, systems, decisions, and what success looks like. I'll design AI agent workflows as swim lanes, steps, and decision gates.\n\nOr pick a flagship example below to load a ready-made brief.";
   }
 
   if (stage === "process" || stage === "intake") {

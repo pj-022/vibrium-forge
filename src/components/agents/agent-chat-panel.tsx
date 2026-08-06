@@ -230,7 +230,7 @@ function MessageContent({ content }: { content: string }) {
 function getWelcomeMessage(stage: string): string {
   switch (stage) {
     case "prompt":
-      return "Describe your process in detail — who does what, which systems you use, where decisions happen, and what success looks like. I'll generate a full process flow with swim lanes from your brief.";
+      return "Describe the process you want to transform with Agentic AI — who does what, which systems you use, where decisions happen, and what success looks like. I'll design AI agent workflows as a full process flow with swim lanes.";
     case "process":
     case "intake":
       return "Your process flow is ready. Ask me to add steps, rename lanes, explain decisions, or detail integrations — I'll update the model instantly.";

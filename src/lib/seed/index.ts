@@ -53,10 +53,14 @@ export function detectExample(filename: string): ExampleId | undefined {
   const lower = filename.toLowerCase();
   if (
     lower.includes("hiring") ||
-    lower.includes("hr ") ||
+    lower.includes("sales force") ||
+    lower.includes("salesforce") ||
+    lower.includes("field deployment") ||
+    lower.includes("revenue capacity") ||
     lower.includes("talent") ||
     lower.includes("recruit") ||
-    lower.includes("requisition")
+    lower.includes("requisition") ||
+    lower.includes("onboarding")
   ) {
     return "hiring";
   }

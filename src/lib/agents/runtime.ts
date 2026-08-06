@@ -201,7 +201,7 @@ function buildGenericFallback(stage: AgentStage, input: RunAgentInput): unknown 
           id: "exec",
           type: "executive_summary" as const,
           title: "Executive Summary",
-          content: `This BRD defines requirements to automate the ${title} process using Vibrium AI digital workers and workflow orchestration.`,
+          content: `This BRD defines requirements to transform the ${title} process with Agentic AI — digital workers and workflow orchestration.`,
           confidence: 0.75,
           citations: [],
           lastUpdated: ts,

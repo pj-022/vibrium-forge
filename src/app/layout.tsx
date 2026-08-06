@@ -15,9 +15,9 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Vibrium Forge — Process Map to Running Application",
+  title: "Vibrium Forge — Agentic AI Process to Application",
   description:
-    "Upload a process map and watch Vibrium AI agents transform it into a BRD, automation blueprint, and live application.",
+    "Describe a process and watch Vibrium Agentic AI transform it into agent workflows, a BRD, blueprint, and live application.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

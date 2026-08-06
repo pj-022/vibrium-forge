@@ -133,13 +133,13 @@ export function PromptPage() {
           Step 1 · Process brief
         </p>
         <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
-          Describe the process you want to{" "}
-          <span className="text-gradient">automate</span>
+          Describe the process you want to transform with{" "}
+          <span className="text-gradient">Agentic AI</span>
         </h1>
         <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
           Tell us who does what, which systems you use, where decisions happen, and what
-          success looks like. We&apos;ll generate a full process flow with swim lanes —
-          then BRD, blueprint, and a live app.
+          success looks like. We&apos;ll design AI agent workflows — process flow, BRD,
+          blueprint, and a live app.
         </p>
       </div>
 
